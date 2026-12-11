@@ -26,12 +26,13 @@ As migrations ficam em `supabase/migrations` e são aplicadas pela Supabase CLI 
 npx supabase login
 npx supabase init            # só na primeira vez; não sobrescreve as migrations
 npx supabase link --project-ref SEU_PROJECT_REF
-npx supabase db push
+npx supabase db push --remote
 npx supabase gen types typescript --linked --schema public > src/types/database.ts
 ```
 
 - `SEU_PROJECT_REF` é o trecho da URL do projeto (`https://SEU_PROJECT_REF.supabase.co`). O `link` pede a senha do banco (Project Settings > Database).
-- Depois de cada migration nova: `db push` e regerar os tipos.
+- Sem `--remote`, versões recentes da CLI tentam o banco local (Docker) e falham com `ECONNREFUSED 127.0.0.1:54322`.
+- Depois de cada migration nova: `db push --remote` e regerar os tipos.
 
 ## Configuração do Supabase Auth
 
