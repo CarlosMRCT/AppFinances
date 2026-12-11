@@ -26,6 +26,8 @@ export type Database = {
           mime_type: string | null;
           size_bytes: number | null;
           created_at: string;
+          file_name: string | null;
+          archived: boolean;
         };
         Insert: {
           id?: string;
@@ -37,6 +39,8 @@ export type Database = {
           mime_type?: string | null;
           size_bytes?: number | null;
           created_at?: string;
+          file_name?: string | null;
+          archived?: boolean;
         };
         Update: {
           id?: string;
@@ -48,6 +52,8 @@ export type Database = {
           mime_type?: string | null;
           size_bytes?: number | null;
           created_at?: string;
+          file_name?: string | null;
+          archived?: boolean;
         };
         Relationships: [
           {
@@ -960,6 +966,19 @@ export type Database = {
         Returns: undefined;
       };
       set_transaction_reconciled: { Args: { p_transaction_id: string; p_reconciled: boolean }; Returns: undefined };
+      storage_household_id: { Args: { p_name: string }; Returns: string | null };
+      import_category_history: {
+        Args: never;
+        Returns: {
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          category_id: string | null;
+          uses: number;
+        }[];
+      };
+      import_card_bill: { Args: { p_card_id: string; p_bill_month: string; p_items: Json }; Returns: number };
+      month_diff: { Args: { p_from: string; p_to: string }; Returns: number };
+      debts_overview: { Args: { p_person?: string | null }; Returns: Json };
     };
     Enums: {
       attachment_kind: 'receipt' | 'invoice' | 'payslip' | 'bank_statement' | 'card_bill' | 'other';
