@@ -8,7 +8,9 @@ export type Database = {
     Tables: {
       attachments: {
         Row: {
+          archived: boolean;
           created_at: string;
+          file_name: string | null;
           household_id: string;
           id: string;
           kind: Database['public']['Enums']['attachment_kind'];
@@ -20,7 +22,9 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          archived?: boolean;
           created_at?: string;
+          file_name?: string | null;
           household_id?: string;
           id?: string;
           kind?: Database['public']['Enums']['attachment_kind'];
@@ -31,7 +35,9 @@ export type Database = {
           transaction_id?: string | null;
         };
         Update: {
+          archived?: boolean;
           created_at?: string;
+          file_name?: string | null;
           household_id?: string;
           id?: string;
           kind?: Database['public']['Enums']['attachment_kind'];
@@ -994,6 +1000,30 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      import_category_history: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          category_id: string;
+          uses: number;
+        }[];
+      };
+      import_existing: {
+        Args: { p_from: string; p_to: string };
+        Returns: {
+          date: string;
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          amount_cents: number;
+        }[];
+      };
+      import_card_bill: {
+        Args: { p_card: string; p_bill_month: string; p_items: Json };
+        Returns: number;
+      };
+      debts_overview: { Args: { p_person?: string | null }; Returns: Json };
+      month_diff: { Args: { p_from: string; p_to: string }; Returns: number };
       add_months: { Args: { p_delta: number; p_month: unknown }; Returns: unknown };
       create_household: {
         Args: { name: string };

@@ -91,3 +91,10 @@ export function formatDayMonth(date: string): string {
 export function monthNameFrom(month: MonthKey, from: MonthKey): string {
   return month.slice(0, 4) === from.slice(0, 4) ? monthName(month) : `${monthName(month)} de ${month.slice(0, 4)}`;
 }
+
+/** Soma dias a uma data YYYY-MM-DD (calendário, sem fuso). */
+export function addDays(date: string, delta: number): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
