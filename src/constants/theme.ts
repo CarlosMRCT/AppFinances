@@ -34,3 +34,9 @@ export const Spacing = {
   lg: 24,
   xl: 32,
 } as const;
+
+/** Cor de cada membro da casa (profiles.color). */
+export const MemberColors = {
+  terracotta: { label: 'Terracota', light: '#C0603F', dark: '#E07A57' },
+  forest: { label: 'Floresta', light: '#2F6B4F', dark: '#5FA383' },
+} as const;
