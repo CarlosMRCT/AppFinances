@@ -1,4 +1,4 @@
-# Finanças a Dois
+# nosso bolso
 
 App mobile (Expo + Supabase) de controle financeiro pessoal e do casal. Contexto e regras do projeto em [CLAUDE.md](CLAUDE.md).
 
