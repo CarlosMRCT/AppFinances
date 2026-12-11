@@ -4,7 +4,10 @@ import type { ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/app-header';
+import { useHousehold } from '@/hooks/use-household';
+import { useGenerateRecurringOnMonthOpen } from '@/hooks/use-recurring';
 import { LaunchProvider } from '@/providers/launch-provider';
+import { usePeriod } from '@/providers/period-provider';
 import { colors, fonts } from '@/theme';
 
 function tabIcon(IconComponent: Icon) {
@@ -16,6 +19,11 @@ function tabIcon(IconComponent: Icon) {
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const { month } = usePeriod();
+  const { householdId } = useHousehold();
+  // Fixos viram previstos na primeira vez que o mês é aberto (idempotente no banco).
+  useGenerateRecurringOnMonthOpen(month, householdId);
+
   return (
     <LaunchProvider>
       <Tabs
