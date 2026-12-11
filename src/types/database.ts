@@ -527,6 +527,7 @@ export type Database = {
           display_name: string;
           id: string;
           nickname: string | null;
+          pix_key: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -536,6 +537,7 @@ export type Database = {
           display_name: string;
           id: string;
           nickname?: string | null;
+          pix_key?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -544,9 +546,47 @@ export type Database = {
           display_name?: string;
           id?: string;
           nickname?: string | null;
+          pix_key?: string | null;
           updated_at?: string;
         };
         Relationships: [];
+      };
+      recurring_generations: {
+        Row: {
+          generated_at: string;
+          household_id: string;
+          month: string;
+          recurring_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          generated_at?: string;
+          household_id: string;
+          month: string;
+          recurring_id: string;
+        };
+        Update: {
+          generated_at?: string;
+          household_id?: string;
+          month?: string;
+          recurring_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'recurring_generations_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'recurring_generations_household_id_recurring_id_fkey';
+            columns: ['household_id', 'recurring_id'];
+            isOneToOne: false;
+            referencedRelation: 'recurring_items';
+            referencedColumns: ['household_id', 'id'];
+          },
+        ];
       };
       recurring_items: {
         Row: {
@@ -796,6 +836,7 @@ export type Database = {
       transactions: {
         Row: {
           amount_cents: number;
+          bill_card_id: string | null;
           card_installment_id: string | null;
           category_id: string | null;
           competence_month: string;
@@ -815,6 +856,7 @@ export type Database = {
           recurring_id: string | null;
           savings_box_id: string | null;
           scope: Database['public']['Enums']['transaction_scope'];
+          settlement_id: string | null;
           status: Database['public']['Enums']['transaction_status'];
           third_party_id: string | null;
           updated_at: string;
@@ -822,6 +864,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           amount_cents: number;
+          bill_card_id?: string | null;
           card_installment_id?: string | null;
           category_id?: string | null;
           competence_month: string;
@@ -841,12 +884,14 @@ export type Database = {
           recurring_id?: string | null;
           savings_box_id?: string | null;
           scope?: Database['public']['Enums']['transaction_scope'];
+          settlement_id?: string | null;
           status?: Database['public']['Enums']['transaction_status'];
           third_party_id?: string | null;
           updated_at?: string;
         };
         Update: {
           amount_cents?: number;
+          bill_card_id?: string | null;
           card_installment_id?: string | null;
           category_id?: string | null;
           competence_month?: string;
@@ -866,11 +911,26 @@ export type Database = {
           recurring_id?: string | null;
           savings_box_id?: string | null;
           scope?: Database['public']['Enums']['transaction_scope'];
+          settlement_id?: string | null;
           status?: Database['public']['Enums']['transaction_status'];
           third_party_id?: string | null;
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'transactions_household_id_bill_card_id_fkey';
+            columns: ['household_id', 'bill_card_id'];
+            isOneToOne: false;
+            referencedRelation: 'credit_cards';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'transactions_settlement_id_fkey';
+            columns: ['settlement_id'];
+            isOneToOne: true;
+            referencedRelation: 'settlements';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'transactions_household_id_card_installment_id_fkey';
             columns: ['household_id', 'card_installment_id'];
@@ -974,6 +1034,103 @@ export type Database = {
       seed_default_categories: { Args: { p_household_id: string }; Returns: undefined };
       shares_household_with: { Args: { p_user_id: string }; Returns: boolean };
       today_sp: { Args: Record<PropertyKey, never>; Returns: string };
+      // 20261212100000_recurring.sql, 20261212110000_card.sql e 20261212120000_couple_settlement.sql
+      // (escrito à mão no formato do gerador; regenerar com `supabase gen types`).
+      month_day: { Args: { p_month: string; p_day: number }; Returns: string };
+      current_month_key: { Args: Record<PropertyKey, never>; Returns: string };
+      generate_recurring: { Args: { p_month: string }; Returns: number };
+      month_name_pt: { Args: { p_month: string }; Returns: string };
+      card_bill_month: { Args: { p_closing_day: number; p_date: string }; Returns: string };
+      add_card_purchase: {
+        Args: {
+          p_card: string;
+          p_description: string;
+          p_installment_cents: number;
+          p_installments: number;
+          p_responsible: Database['public']['Enums']['card_responsible'];
+          p_third_party: string | null;
+          p_category: string | null;
+          p_purchase_date: string;
+        };
+        Returns: string;
+      };
+      card_bill: {
+        Args: { p_card: string; p_month: string };
+        Returns: {
+          card_id: string;
+          card_name: string;
+          owner_id: string;
+          owner_pix_key: string | null;
+          closing_date: string;
+          due_date: string;
+          total_cents: number;
+          third_party_cents: number;
+          owner_cents: number;
+          shared_cents: number;
+          third_party_pct: number | null;
+          owner_pct: number | null;
+          shared_pct: number | null;
+          third_party_id: string | null;
+          third_party_name: string | null;
+          third_party_paid_cents: number;
+          third_party_due_cents: number;
+          item_count: number;
+        }[];
+      };
+      card_bill_items: {
+        Args: { p_card: string; p_month: string };
+        Returns: {
+          purchase_id: string;
+          installment_id: string;
+          description: string;
+          label: string;
+          number: number;
+          installments: number;
+          amount_cents: number;
+          responsible: Database['public']['Enums']['card_responsible'];
+          third_party_id: string | null;
+          category_id: string | null;
+          category_name: string | null;
+          purchase_date: string;
+        }[];
+      };
+      card_active_installments: {
+        Args: { p_card: string; p_month: string };
+        Returns: {
+          purchase_id: string;
+          description: string;
+          installment_cents: number;
+          installments: number;
+          paid_count: number;
+          paid_pct: number;
+          last_bill_month: string;
+          responsible: Database['public']['Enums']['card_responsible'];
+        }[];
+      };
+      register_third_party_payment: { Args: { p_card: string; p_month: string }; Returns: number };
+      couple_settlement_items: {
+        Args: { p_month: string };
+        Returns: {
+          id: string;
+          date: string;
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          creditor: string;
+          debtor: string;
+          amount_cents: number;
+          advanced_cents: number;
+        }[];
+      };
+      couple_settlement: {
+        Args: { p_month: string };
+        Returns: {
+          debtor: string | null;
+          creditor: string | null;
+          net_cents: number;
+          item_count: number;
+        }[];
+      };
+      settle_couple: { Args: { p_month: string }; Returns: number };
       // 20261211190000_home.sql (escrito à mão no formato do gerador; regenerar com `supabase gen types`).
       share_cents: {
         Args: {
