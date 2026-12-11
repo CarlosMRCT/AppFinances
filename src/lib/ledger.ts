@@ -29,7 +29,7 @@ export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
 };
 
 /** Raiz das chaves de tudo que muda quando um lançamento muda. */
-const LEDGER = 'ledger';
+export const LEDGER = 'ledger';
 
 export function useHomeSummary(month: MonthKey, personId: string | null, enabled = true) {
   return useQuery({
@@ -110,17 +110,91 @@ export function useSavingsBoxes() {
   });
 }
 
+export type RecurringItem = {
+  id: string;
+  description: string;
+  amount_cents: number;
+  day_of_month: number;
+  payment_method: PaymentMethod;
+  scope: Enums['transaction_scope'];
+  owner_id: string;
+  category_id: string | null;
+  is_active: boolean;
+  categories: { name: string } | null;
+};
+
+/** Fixos da casa. Ativos primeiro, por dia do mês. */
 export function useRecurringItems() {
   return useQuery({
     queryKey: ['recurring-items'],
-    queryFn: async () => {
+    queryFn: async (): Promise<RecurringItem[]> => {
       const { data, error } = await supabase
         .from('recurring_items')
-        .select('id, description, amount_cents, day_of_month, payment_method, scope, owner_id, categories(name)')
-        .eq('is_active', true)
+        .select(
+          'id, description, amount_cents, day_of_month, payment_method, scope, owner_id, category_id, is_active, categories(name)',
+        )
+        .order('is_active', { ascending: false })
         .order('day_of_month')
         .order('description');
       if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export type RecurringValues = Omit<RecurringItem, 'id' | 'categories'>;
+
+function useInvalidateRecurring() {
+  const client = useQueryClient();
+  const invalidateLedger = useInvalidateLedger();
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: ['recurring-items'] }),
+      // O mês aberto gera de novo: um fixo novo vira previsto sem esperar o próximo mês.
+      client.invalidateQueries({ queryKey: ['recurring-generate'] }),
+      invalidateLedger(),
+    ]);
+}
+
+export function useSaveRecurring() {
+  const invalidate = useInvalidateRecurring();
+  return useMutation({
+    mutationFn: async ({ id, values }: { id?: string; values: RecurringValues }) => {
+      const { error } = id
+        ? await supabase.from('recurring_items').update(values).eq('id', id)
+        : await supabase.from('recurring_items').insert(values);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteRecurring() {
+  const invalidate = useInvalidateRecurring();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('recurring_items').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+/**
+ * Ao abrir um mês, os fixos ativos viram previstos. O banco garante que cada
+ * fixo gera uma vez por mês, então chamar de novo não duplica nada.
+ */
+export function useGenerateRecurring(month: MonthKey, enabled: boolean) {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ['recurring-generate', month],
+    enabled,
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: 1,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('generate_recurring', { p_month: month });
+      if (error) throw error;
+      if (data > 0) await client.invalidateQueries({ queryKey: [LEDGER] });
       return data;
     },
   });
@@ -141,7 +215,7 @@ export function useDescriptionSuggestions(query: string) {
   });
 }
 
-function useInvalidateLedger() {
+export function useInvalidateLedger() {
   const client = useQueryClient();
   return () =>
     Promise.all([

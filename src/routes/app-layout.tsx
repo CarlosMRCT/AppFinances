@@ -3,6 +3,8 @@ import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 
 import { BottomNav } from '@/components/bottom-nav';
 import { Header } from '@/components/ui';
+import { useHousehold } from '@/lib/household';
+import { useGenerateRecurring } from '@/lib/ledger';
 import { useAccount } from '@/lib/use-account';
 import { formatMonth } from '@/lib/month';
 import { usePeriod } from '@/lib/use-period';
@@ -29,6 +31,10 @@ export function TabsLayout() {
   const { openLaunch } = useLaunch();
   const { search } = useLocation();
   const [params, setParams] = useSearchParams();
+  const { householdId } = useHousehold();
+
+  // Primeira vez que o mês abre: os fixos ativos viram previstos (o banco não duplica).
+  useGenerateRecurring(period.month, Boolean(householdId));
 
   // Grava mês e visão na URL já na primeira visita, para o link copiado abrir no mesmo lugar.
   useEffect(() => {
