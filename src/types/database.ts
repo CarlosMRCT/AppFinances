@@ -1131,6 +1131,96 @@ export type Database = {
         }[];
       };
       settle_couple: { Args: { p_month: string }; Returns: number };
+      savings_box_balance: { Args: { p_box: string | null }; Returns: number };
+      savings_boxes_overview: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string | null;
+          owner_id: string | null;
+          name: string;
+          institution: string | null;
+          goal_cents: number | null;
+          saved_cents: number;
+          withdrawn_cents: number;
+          balance_cents: number;
+          goal_pct: number | null;
+          goal_remaining_cents: number | null;
+          total_cents: number;
+        }[];
+      };
+      savings_box_history: {
+        Args: { p_box: string | null };
+        Returns: {
+          id: string;
+          date: string;
+          competence_month: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          status: Database['public']['Enums']['transaction_status'];
+          description: string;
+          owner_id: string;
+          amount_cents: number;
+          signed_cents: number;
+          balance_after_cents: number | null;
+        }[];
+      };
+      savings_deposit: {
+        Args: { p_box: string; p_amount_cents: number; p_date?: string | null; p_competence_month?: string | null };
+        Returns: string;
+      };
+      savings_withdraw: {
+        Args: { p_box: string; p_amount_cents: number; p_date?: string | null; p_competence_month?: string | null };
+        Returns: string;
+      };
+      delete_savings_box: { Args: { p_box: string }; Returns: undefined };
+      account_lines: {
+        Args: { p_month: string };
+        Returns: {
+          id: string;
+          date: string;
+          created_at: string;
+          competence_month: string;
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          status: Database['public']['Enums']['transaction_status'];
+          payment_method: Database['public']['Enums']['payment_method'];
+          category_name: string | null;
+          amount_cents: number;
+          signed_cents: number;
+          reconciled: boolean;
+          counts_in_month: boolean;
+          off_month: boolean;
+        }[];
+      };
+      account_calculated_balance: { Args: { p_month: string }; Returns: number | null };
+      reconciliation: {
+        Args: { p_month: string };
+        Returns: {
+          has_record: boolean;
+          opening_balance_cents: number | null;
+          suggested_opening_cents: number | null;
+          income_cents: number;
+          expense_cents: number;
+          calculated_cents: number | null;
+          bank_balance_cents: number | null;
+          bank_balance_at: string | null;
+          difference_cents: number | null;
+          planned_income_cents: number;
+          planned_expense_cents: number;
+          projection_cents: number | null;
+          done_count: number;
+          reconciled_count: number;
+          off_month_count: number;
+        }[];
+      };
+      save_reconciliation: {
+        Args: {
+          p_month: string;
+          p_opening_balance_cents: number;
+          p_bank_balance_cents?: number | null;
+          p_bank_balance_at?: string | null;
+        };
+        Returns: undefined;
+      };
       // 20261211190000_home.sql (escrito à mão no formato do gerador; regenerar com `supabase gen types`).
       share_cents: {
         Args: {
@@ -1203,6 +1293,7 @@ export type Database = {
         Returns: {
           id: string;
           date: string;
+          competence_month: string;
           description: string;
           kind: Database['public']['Enums']['transaction_kind'];
           status: Database['public']['Enums']['transaction_status'];
