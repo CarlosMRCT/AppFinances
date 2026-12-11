@@ -979,6 +979,7 @@ export type Database = {
       import_card_bill: { Args: { p_card_id: string; p_bill_month: string; p_items: Json }; Returns: number };
       month_diff: { Args: { p_from: string; p_to: string }; Returns: number };
       debts_overview: { Args: { p_person?: string | null }; Returns: Json };
+      living_together_baseline: { Args: { p_groups: Json }; Returns: Json };
     };
     Enums: {
       attachment_kind: 'receipt' | 'invoice' | 'payslip' | 'bank_statement' | 'card_bill' | 'other';
