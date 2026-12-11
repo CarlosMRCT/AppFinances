@@ -1,0 +1,101 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import 'tailwindcss';
+
+/*
+ * Tokens do "nosso bolso". As escalas padrão do Tailwind de cor, raio, sombra,
+ * blur e fonte são apagadas: classes como shadow-xl, rounded-3xl, bg-blue-500
+ * ou backdrop-blur-md não existem neste projeto. Regras em CLAUDE.md > Design.
+ */
+@theme {
+  --color-*: initial;
+  --color-paper: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-line: #e5e1d8;
+  --color-sand: #efece6;
+  --color-ink: #1c1917;
+  --color-ink-soft: #57534e;
+  --color-forest: #1b4332;
+  --color-terracotta: #b8522e;
+  --color-ochre: #9a7218;
+
+  --radius-*: initial;
+  --radius-field: 8px;
+  --radius-card: 10px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+
+  --font-*: initial;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Movimento só onde explica algo; quem pede menos movimento não vê nenhum. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* vaul anima em 500 ms por padrão; aqui a gaveta abre em 220 ms. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-vaul-drawer],
+  [data-vaul-overlay] {
+    animation-duration: 220ms !important;
+    transition-duration: 220ms !important;
+  }
+}
