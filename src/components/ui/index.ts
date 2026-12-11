@@ -13,5 +13,6 @@ export { Row } from './row';
 export { Screen } from './screen';
 export { Section } from './section';
 export { Segmented, type SegmentedOption } from './segmented';
+export { Stamp } from './stamp';
 export { Text, type TextProps, type TextVariant } from './text';
 export { ToastProvider, useToast } from './toast';

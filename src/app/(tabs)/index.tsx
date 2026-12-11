@@ -16,6 +16,7 @@ import {
   Row,
   Screen,
   Section,
+  Stamp,
   Text,
   useToast,
 } from '@/components/ui';
@@ -35,8 +36,21 @@ import {
 import { hapticConfirm } from '@/lib/haptics';
 import { PAYMENT_LABELS } from '@/lib/labels';
 import { formatBRL } from '@/lib/money';
-import { formatDateBR, formatDayLong, formatMonth } from '@/lib/month';
+import { useSavingsOverview } from '@/hooks/use-savings';
+import {
+  addDays,
+  currentMonth,
+  formatDateBR,
+  formatDayLong,
+  formatMonth,
+  lastDayOfMonth,
+  monthNameLower,
+  todaySaoPaulo,
+  type MonthKey,
+} from '@/lib/month';
 import { budgetTone, formatPercent, spentTone } from '@/lib/semaphore';
+import { ReconciliationSheet } from '@/components/reconciliation-sheet';
+import { SavingsMoveSheet, type MoveRequest } from '@/components/savings-sheets';
 import type { LaunchPayload } from '@/components/transaction-sheet';
 import { useLaunch } from '@/providers/launch-provider';
 import { usePeriod } from '@/providers/period-provider';
@@ -61,8 +75,9 @@ export default function HomeScreen() {
         </EmptyState>
       ) : (
         <>
-          <FreeToSpendCard summary={summary.data} person={person} />
+          <FreeToSpendCard summary={summary.data} person={person} month={month} />
           <QuickBlocks summary={summary.data} />
+          <LeftoverSuggestion summary={summary.data} person={person} month={month} />
         </>
       )}
       <Movements personId={person.id} showAvatars={person.id === null} />
@@ -75,7 +90,7 @@ export default function HomeScreen() {
 // Card principal
 // ---------------------------------------------------------------------------
 
-function FreeToSpendCard({ summary, person }: { summary: HomeSummary; person: Member }) {
+function FreeToSpendCard({ summary, person, month }: { summary: HomeSummary; person: Member; month: MonthKey }) {
   const [reconciliationOpen, setReconciliationOpen] = useState(false);
   const { spent_bp: spentBp, committed_bp: committedBp } = summary;
   const reconciliation = summary.reconciliation;
@@ -83,9 +98,13 @@ function FreeToSpendCard({ summary, person }: { summary: HomeSummary; person: Me
   return (
     <Card flush>
       <View style={styles.mainCard}>
-        <Text variant="label" color="inkSoft">
-          {`Livre para gastar · ${person.name}`}
-        </Text>
+        <View style={styles.cardHead}>
+          <Text variant="label" color="inkSoft" style={styles.flex}>
+            {`Livre para gastar · ${person.name}`}
+          </Text>
+          {/* Selo da conferência de quem está logado (diferença zero com o banco). */}
+          {reconciliation.checked ? <Stamp label="Conferido" /> : null}
+        </View>
         <Money cents={summary.free_cents} size="display" tone="neutral" style={styles.leftAligned} />
 
         {spentBp !== null && committedBp !== null ? (
@@ -116,23 +135,17 @@ function FreeToSpendCard({ summary, person }: { summary: HomeSummary; person: Me
         last
         title="Conferência com o banco"
         subtitle={
-          reconciliation.checked && reconciliation.checked_at
-            ? `Conferido em ${formatDateBR(reconciliation.checked_at.slice(0, 10))}`
-            : 'Ainda não conferido neste mês'
+          reconciliation.checked
+            ? 'Tudo certo com o banco'
+            : reconciliation.informed && reconciliation.difference_cents !== null
+              ? `Diferença de ${formatBRL(Math.abs(reconciliation.difference_cents))} com o banco`
+              : 'Ainda não conferido neste mês'
         }
         trailing={<CaretRightIcon size={16} color={colors.inkSoft} />}
         onPress={() => setReconciliationOpen(true)}
       />
 
-      <BottomSheet
-        open={reconciliationOpen}
-        onClose={() => setReconciliationOpen(false)}
-        title="Conferência com o banco">
-        <EmptyState>
-          Aqui você vai comparar o saldo do app com o do extrato e marcar o que já bateu. Chega na próxima etapa.
-        </EmptyState>
-        <Button variant="secondary" title="Fechar" onPress={() => setReconciliationOpen(false)} />
-      </BottomSheet>
+      <ReconciliationSheet open={reconciliationOpen} month={month} onClose={() => setReconciliationOpen(false)} />
     </Card>
   );
 }
@@ -152,17 +165,23 @@ function QuickBlocks({ summary }: { summary: HomeSummary }) {
 
   return (
     <View style={styles.blocks}>
-      <Card tone="sand" style={styles.block}>
-        <Text variant="label" color="inkSoft">
-          Caixinha
-        </Text>
-        <Text variant="money" numberOfLines={1} adjustsFontSizeToFit style={styles.blockValue}>
-          {formatBRL(savings.balance_cents)}
-        </Text>
-        <Text variant="caption" color="inkSoft" numberOfLines={1}>
-          {savingsDetail}
-        </Text>
-      </Card>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Caixinha, ${formatBRL(savings.balance_cents)}. Abrir caixinha`}
+        onPress={() => router.push('/settings/savings')}
+        style={({ pressed }) => [styles.blockPressable, pressed && styles.pressed]}>
+        <Card tone="sand" style={styles.block}>
+          <Text variant="label" color="inkSoft">
+            Caixinha
+          </Text>
+          <Text variant="money" numberOfLines={1} adjustsFontSizeToFit style={styles.blockValue}>
+            {formatBRL(savings.balance_cents)}
+          </Text>
+          <Text variant="caption" color="inkSoft" numberOfLines={1}>
+            {savingsDetail}
+          </Text>
+        </Card>
+      </Pressable>
 
       <Card tone="sand" style={styles.block}>
         <Text variant="label" color="inkSoft">
@@ -229,6 +248,81 @@ function QuickBlocks({ summary }: { summary: HomeSummary }) {
         )}
       </BottomSheet>
     </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Fim do mês: "Sobrou R$ X. Guardar na caixinha?"
+// ---------------------------------------------------------------------------
+
+/** Dias antes do fim do mês em que a sugestão começa a aparecer. */
+const LEFTOVER_DAYS_BEFORE_END = 4;
+
+/** Meses em que a pessoa tocou em "Agora não" (vale até fechar o app). */
+const dismissedLeftover = new Set<MonthKey>();
+
+function isMonthEnding(month: MonthKey): boolean {
+  const today = currentMonth();
+  if (month < today) return true;
+  if (month > today) return false;
+  return todaySaoPaulo() >= addDays(lastDayOfMonth(month), -LEFTOVER_DAYS_BEFORE_END);
+}
+
+/**
+ * Só na visão da própria pessoa: a caixinha é de alguém. Ao guardar, o savings_in
+ * entra no mês da sobra, o livre para gastar vai a zero e a sugestão some sozinha.
+ */
+function LeftoverSuggestion({ summary, person, month }: { summary: HomeSummary; person: Member; month: MonthKey }) {
+  const { me } = useHousehold();
+  const overview = useSavingsOverview();
+  const [dismissed, setDismissed] = useState(() => dismissedLeftover.has(month));
+  const [move, setMove] = useState<{ request: MoveRequest | null; key: number }>({ request: null, key: 0 });
+
+  const myBoxes = (overview.data?.boxes ?? []).filter((b) => b.owner_id === me.id);
+  const visible =
+    person.id !== null && person.id === me.id && summary.free_cents > 0 && isMonthEnding(month) && !dismissed;
+
+  const openMove = () =>
+    setMove((s) => ({
+      request: {
+        direction: 'in',
+        boxId: myBoxes.length === 1 ? myBoxes[0].id : null,
+        amountCents: summary.free_cents,
+        competenceMonth: month,
+      },
+      key: s.key + 1,
+    }));
+
+  return (
+    <>
+      {visible && !overview.isPending ? (
+        <Card style={styles.leftover}>
+          <Text>{`Sobrou ${formatBRL(summary.free_cents)} em ${monthNameLower(month)}. Guardar na caixinha?`}</Text>
+          <View style={styles.inlineActions}>
+            {myBoxes.length > 0 ? (
+              <Button size="small" title="Guardar" onPress={openMove} />
+            ) : (
+              <Button size="small" title="Criar caixinha" onPress={() => router.push('/settings/savings')} />
+            )}
+            <Button
+              variant="text"
+              title="Agora não"
+              onPress={() => {
+                dismissedLeftover.add(month);
+                setDismissed(true);
+              }}
+            />
+          </View>
+        </Card>
+      ) : null}
+      {/* Fica montado fora do card: depois de guardar, a sugestão some e o sheet fecha sozinho. */}
+      <SavingsMoveSheet
+        request={move.request}
+        boxes={myBoxes}
+        formKey={move.key}
+        onClose={() => setMove((s) => ({ ...s, request: null }))}
+      />
+    </>
   );
 }
 
@@ -598,6 +692,8 @@ const styles = StyleSheet.create({
   leftAligned: { textAlign: 'left' },
   tabular: { fontVariant: ['tabular-nums'] },
   mainCard: { padding: space[4], gap: space[2], borderBottomWidth: 1, borderBottomColor: colors.line },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  leftover: { gap: space[3] },
   barBlock: { gap: space[2], marginTop: space[2] },
   legend: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   blocks: { flexDirection: 'row', gap: space[2], alignItems: 'stretch' },

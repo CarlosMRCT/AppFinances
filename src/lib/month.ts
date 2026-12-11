@@ -124,3 +124,37 @@ export function maskDateInput(text: string): string {
   if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
 }
+
+/** Último dia do mês: "2026-02" -> "2026-02-28". */
+export function lastDayOfMonth(month: MonthKey): string {
+  const { year, month: m } = parseMonth(month);
+  return new Date(Date.UTC(year, m, 0)).toISOString().slice(0, 10);
+}
+
+/** Hora atual em São Paulo, "HH:MM". */
+export function nowTimeSaoPaulo(now: Date = new Date()): string {
+  return new Date(now.getTime() + SAO_PAULO_OFFSET_MS).toISOString().slice(11, 16);
+}
+
+/** Digitando só números: 0930 -> 09:30. */
+export function maskTimeInput(text: string): string {
+  const digits = text.replace(/\D/g, '').slice(0, 4);
+  return digits.length <= 2 ? digits : `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
+/** "09:30" válido? */
+export function isValidTime(text: string): boolean {
+  const match = /^(\d{2}):(\d{2})$/.exec(text.trim());
+  return !!match && Number(match[1]) <= 23 && Number(match[2]) <= 59;
+}
+
+/** Data YYYY-MM-DD + hora HH:MM em São Paulo -> timestamp ISO com fuso. */
+export function toSaoPauloTimestamp(date: string, time: string): string {
+  return `${date}T${time}:00-03:00`;
+}
+
+/** Timestamp do banco -> data (YYYY-MM-DD) e hora (HH:MM) em São Paulo. */
+export function splitSaoPauloTimestamp(timestamp: string): { date: string; time: string } {
+  const local = new Date(new Date(timestamp).getTime() + SAO_PAULO_OFFSET_MS).toISOString();
+  return { date: local.slice(0, 10), time: local.slice(11, 16) };
+}
