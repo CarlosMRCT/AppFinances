@@ -36,7 +36,7 @@ export default function SignUpScreen() {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      // display_name vai para raw_user_meta_data; o trigger de profiles (Prompt 2) lê daqui.
+      // display_name vai para raw_user_meta_data; o trigger handle_new_user (migration inicial) cria o profile com ele.
       options: { data: { display_name: displayName } },
     });
     if (error) {

@@ -25,6 +25,15 @@ export const Colors = {
   },
 } as const;
 
+/**
+ * Cor de cada pessoa da casa (profiles.color). Identifica de quem é o lançamento.
+ * Tons ajustados para contraste em fundo claro e escuro.
+ */
+export const MemberColors = {
+  terracotta: { label: 'Terracota', light: '#B4552F', dark: '#E07A55' },
+  forest: { label: 'Floresta', light: '#2E6B4F', dark: '#5FA383' },
+} as const;
+
 export type ThemeColors = { [K in keyof typeof Colors.light]: string };
 
 export const Spacing = {

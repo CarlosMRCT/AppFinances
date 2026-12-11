@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, ThemedText } from '@/components/themed';
 import { Spacing } from '@/constants/theme';
+import { useMe } from '@/hooks/use-me';
 import { useTheme } from '@/hooks/use-theme';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
@@ -10,6 +11,7 @@ import { useAuth } from '@/providers/auth-provider';
 export default function SettingsScreen() {
   const theme = useTheme();
   const { session } = useAuth();
+  const household = useMe().data?.household;
   const [signingOut, setSigningOut] = useState(false);
 
   const signOut = () => {
@@ -35,12 +37,20 @@ export default function SettingsScreen() {
         </ThemedText>
         <ThemedText>{session?.user.email}</ThemedText>
       </View>
-      <View style={[styles.card, { backgroundColor: theme.surface }]}>
-        <ThemedText variant="caption" color="textSecondary">
-          Código de convite da casa
-        </ThemedText>
-        <ThemedText color="textSecondary">Disponível depois de criar a casa.</ThemedText>
-      </View>
+      {household ? (
+        <View style={[styles.card, { backgroundColor: theme.surface }]}>
+          <ThemedText variant="caption" color="textSecondary">
+            Casa
+          </ThemedText>
+          <ThemedText>{household.name}</ThemedText>
+          <ThemedText variant="caption" color="textSecondary" style={styles.spaced}>
+            Código de convite
+          </ThemedText>
+          <ThemedText selectable style={styles.code}>
+            {household.invite_code}
+          </ThemedText>
+        </View>
+      ) : null}
       <Button title="Sair" loading={signingOut} onPress={signOut} />
     </ScrollView>
   );
@@ -49,4 +59,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   content: { padding: Spacing.md, gap: Spacing.md },
   card: { padding: Spacing.md, borderRadius: 12, gap: Spacing.xs },
+  spaced: { marginTop: Spacing.sm },
+  code: { fontSize: 22, letterSpacing: 4, fontWeight: '700' },
 });

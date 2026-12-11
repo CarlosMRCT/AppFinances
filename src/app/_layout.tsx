@@ -5,7 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { AuthScreen } from '@/components/auth-screen';
+import { Button } from '@/components/themed';
 import { Colors } from '@/constants/theme';
+import { isOnboarded, useMe } from '@/hooks/use-me';
+import { supabase } from '@/lib/supabase';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { PeriodProvider } from '@/providers/period-provider';
 
@@ -44,22 +48,42 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { session, loading } = useAuth();
+  const me = useMe();
+
+  // Com sessão, espera o perfil carregar para decidir entre onboarding e abas.
+  const loadingMe = !!session && me.isPending;
+  const ready = !loading && !loadingMe;
 
   useEffect(() => {
-    if (!loading) SplashScreen.hideAsync();
-  }, [loading]);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (loading) return null;
+  if (!ready) return null;
+  if (session && me.isError) return <LoadError onRetry={() => void me.refetch()} retrying={me.isFetching} />;
+
+  const onboarded = !!me.data && isOnboarded(me.data);
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
       {/* Sem sessão, as rotas protegidas ficam inacessíveis e o app cai no login. */}
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!session && onboarded}>
         <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!session && !onboarded}>
+        <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
     </Stack>
+  );
+}
+
+function LoadError({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
+  return (
+    <AuthScreen title="Não foi possível carregar" subtitle="Verifique a conexão com a internet e tente de novo.">
+      <Button title="Tentar de novo" loading={retrying} onPress={onRetry} />
+      <Button variant="link" title="Sair desta conta" onPress={() => void supabase.auth.signOut()} />
+    </AuthScreen>
   );
 }
