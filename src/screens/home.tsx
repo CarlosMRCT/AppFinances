@@ -1,5 +1,8 @@
+import { SealCheckIcon } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
+
+import { ReconciliationPanel } from '@/components/reconciliation-panel';
 
 import {
   Avatar,
@@ -14,6 +17,7 @@ import {
   RowList,
   Screen,
   Section,
+  SelectField,
   Sheet,
   Text,
   buttonClasses,
@@ -26,15 +30,19 @@ import {
   useDeleteTransaction,
   useHomeSummary,
   useMonthEntries,
+  useSavingsBoxes,
   useSettlePlanned,
   type HomeSummary,
   type MonthEntry,
   type TransactionStatus,
 } from '@/lib/ledger';
 import { formatBRL } from '@/lib/money';
-import { formatDayLong, monthName, todaySaoPaulo } from '@/lib/month';
+import { currentMonth, formatDayLong, monthName, todaySaoPaulo, type MonthKey } from '@/lib/month';
+import { reconciliationStatus, useReconciliation } from '@/lib/reconciliation';
+import { savingsErrorMessage, useSavingsMove } from '@/lib/savings';
 import { budgetTone, formatPct, monthTone } from '@/lib/semaphore';
 import { usePeriod } from '@/lib/use-period';
+import { useAuth } from '@/providers/auth-provider';
 import { useLaunch } from '@/providers/launch-provider';
 
 export function HomeScreen() {
@@ -103,17 +111,28 @@ function SummarySection({
   members: Person[];
 }) {
   const summary = useHomeSummary(month, personId);
+  // A conferência é sempre de quem está logado, em qualquer visão.
+  const reconciliation = useReconciliation(month);
+  const { session } = useAuth();
   const [bankOpen, setBankOpen] = useState(false);
 
   if (summary.isPending) return <Text tone="soft">Carregando…</Text>;
   if (summary.isError) return <LoadError onRetry={() => void summary.refetch()} />;
   const s = summary.data;
+  const rec = reconciliation.data;
+  const status = rec ? reconciliationStatus(rec) : null;
+  // O selo fala da conta de quem está logado: aparece na visão dele e na do casal.
+  const ownView = personId === null || personId === session?.user.id;
+  const checked = ownView && rec?.difference_cents === 0;
 
   return (
     <div className="flex flex-col gap-3">
       <Card flush>
         <div className="p-4">
-          <p className="text-[15px] leading-6 text-ink-soft">Livre para gastar · {person.name}</p>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-[15px] leading-6 text-ink-soft">Livre para gastar · {person.name}</p>
+            {checked ? <CheckedSeal /> : null}
+          </div>
           <p>
             <Money cents={s.free_cents} size="display" tone={s.free_cents < 0 ? 'auto' : 'neutral'} />
           </p>
@@ -146,32 +165,210 @@ function SummarySection({
           <Row
             onClick={() => setBankOpen(true)}
             title="Conferência com o banco"
-            trailing={<span className="text-[13px] leading-5 text-ink-soft">{bankStatus(s)}</span>}
+            trailing={
+              status ? (
+                <span
+                  className={`tabular text-[13px] leading-5 ${
+                    status.tone === 'forest'
+                      ? 'font-medium text-forest'
+                      : status.tone === 'terracotta'
+                        ? 'font-medium text-terracotta'
+                        : 'text-ink-soft'
+                  }`}>
+                  {status.text}
+                </span>
+              ) : null
+            }
           />
         </div>
       </Card>
 
+      <LeftoverSuggestion
+        key={`${month}-${person.slug}`}
+        month={month}
+        freeCents={s.free_cents}
+        person={person}
+        personId={personId}
+      />
+
       <QuickBlocks summary={s} members={members} />
 
       <Sheet open={bankOpen} onOpenChange={setBankOpen} title="Conferência com o banco">
-        <div className="flex flex-col gap-3">
-          <Text>{bankStatus(s)}.</Text>
-          <Text variant="caption">
-            {s.bank_checked_at
-              ? `Saldo do banco informado em ${formatDayLong(s.bank_checked_at.slice(0, 10))}.`
-              : `Nenhum saldo do banco informado em ${monthName(month)}.`}
-          </Text>
-          <Text variant="caption">A conferência lançamento a lançamento com o extrato ainda não está disponível.</Text>
-        </div>
+        {bankOpen ? <ReconciliationPanel month={month} /> : null}
       </Sheet>
     </div>
   );
 }
 
-function bankStatus(s: HomeSummary): string {
-  if (s.done_count === 0) return 'Nada para conferir';
-  if (s.reconciled_count === s.done_count) return 'Tudo certo com o banco';
-  return `${s.reconciled_count} de ${s.done_count} conferidos`;
+/** Carimbo do card principal: saldo calculado igual ao do banco. */
+function CheckedSeal() {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-field border border-forest px-2 py-0.5 text-[12px] leading-5 font-semibold tracking-[0.06em] text-forest uppercase">
+      <SealCheckIcon size={14} aria-hidden />
+      Conferido
+    </span>
+  );
+}
+
+// -----------------------------------------------------------------------------
+// Sobra do mês: "Sobrou R$ X. Guardar na caixinha?"
+// -----------------------------------------------------------------------------
+
+/** Dias antes do fim do mês em que a sugestão já aparece. */
+const LEFTOVER_DAYS_BEFORE_END = 4;
+
+function isMonthEnding(month: MonthKey): boolean {
+  const current = currentMonth();
+  if (month < current) return true;
+  if (month > current) return false;
+  const [year, m] = month.split('-').map(Number) as [number, number];
+  const lastDay = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  return Number(todaySaoPaulo().slice(8, 10)) >= lastDay - LEFTOVER_DAYS_BEFORE_END;
+}
+
+function dismissKey(month: MonthKey, person: Person) {
+  return `sobra-dispensada:${month}:${person.slug}`;
+}
+
+function LeftoverSuggestion({
+  month,
+  freeCents,
+  person,
+  personId,
+}: {
+  month: MonthKey;
+  freeCents: number;
+  person: Person;
+  personId: string | null;
+}) {
+  const [dismissed, setDismissed] = useState(() => localStorage.getItem(dismissKey(month, person)) === '1');
+  const [open, setOpen] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+  const { toast } = useToast();
+
+  if (dismissed || freeCents <= 0 || !isMonthEnding(month)) return null;
+
+  return (
+    <Card tone="sand" className="flex flex-col gap-3">
+      <Text>
+        Sobrou <span className="tabular font-medium">{formatBRL(freeCents)}</span> em {monthName(month)}. Guardar na
+        caixinha?
+      </Text>
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          onClick={() => {
+            setFormKey((k) => k + 1);
+            setOpen(true);
+          }}>
+          Guardar
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => {
+            localStorage.setItem(dismissKey(month, person), '1');
+            setDismissed(true);
+          }}>
+          Agora não
+        </Button>
+      </div>
+      <Sheet open={open} onOpenChange={setOpen} title="Guardar a sobra">
+        <LeftoverForm
+          key={formKey}
+          month={month}
+          freeCents={freeCents}
+          personId={personId}
+          onDone={() => {
+            setOpen(false);
+            toast('Guardado');
+          }}
+        />
+      </Sheet>
+    </Card>
+  );
+}
+
+function LeftoverForm({
+  month,
+  freeCents,
+  personId,
+  onDone,
+}: {
+  month: MonthKey;
+  freeCents: number;
+  personId: string | null;
+  onDone: () => void;
+}) {
+  const { search } = useLocation();
+  const { session } = useAuth();
+  const boxes = useSavingsBoxes();
+  const deposit = useSavingsMove('in');
+  const [cents, setCents] = useState(freeCents);
+  const [boxId, setBoxId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  if (boxes.isPending) return <Text tone="soft">Carregando…</Text>;
+  if (boxes.isError) return <Text tone="terracotta">Não deu para carregar as caixinhas.</Text>;
+  if (boxes.data.length === 0) {
+    return (
+      <EmptyState
+        action={
+          <Link to={`/ajustes/caixinha${search}`} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+            Criar caixinha
+          </Link>
+        }>
+        Nenhuma caixinha cadastrada ainda. Crie uma em Ajustes, com a instituição e a meta.
+      </EmptyState>
+    );
+  }
+
+  // Padrão: a primeira caixinha da pessoa da visão (no Casal, de quem está logado).
+  const preferred = personId ?? session?.user.id;
+  const selected = boxId ?? (boxes.data.find((b) => b.owner_id === preferred) ?? boxes.data[0])?.id ?? '';
+
+  const confirm = async () => {
+    if (cents <= 0) {
+      setError('Informe um valor maior que zero.');
+      return;
+    }
+    setError(null);
+    try {
+      // Data de hoje, competência do mês da sobra: a saída conta no mês que sobrou.
+      await deposit.mutateAsync({ boxId: selected, amountCents: cents, date: todaySaoPaulo(), competenceMonth: month });
+      onDone();
+    } catch (e) {
+      console.error(e);
+      setError(savingsErrorMessage(e, 'Não deu para guardar. Confira a conexão e tente de novo.'));
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <SelectField
+        label="Caixinha"
+        value={selected}
+        onChange={(e) => setBoxId(e.target.value)}
+        options={boxes.data.map((b) => ({
+          value: b.id,
+          label: b.institution ? `${b.name} · ${b.institution}` : b.name,
+        }))}
+      />
+      <MoneyField
+        label="Quanto guardar"
+        value={cents}
+        onChange={(next) => {
+          setCents(next);
+          setError(null);
+        }}
+        error={error ?? undefined}
+        hint={`Conta como saída de ${monthName(month)}, o mês que sobrou.`}
+      />
+      <Button block loading={deposit.isPending} onClick={() => void confirm()}>
+        Guardar
+      </Button>
+    </div>
+  );
 }
 
 function Block({ label, value, detail, to }: { label: string; value: ReactNode; detail?: ReactNode; to?: string }) {
@@ -201,6 +398,7 @@ function QuickBlocks({ summary: s, members }: { summary: HomeSummary; members: P
     <div className="grid grid-cols-3 gap-2">
       <Block
         label="Caixinha"
+        to={`/ajustes/caixinha${search}`}
         value={<span className="tabular">{formatBRL(s.savings_balance_cents)}</span>}
         detail={s.savings_institutions.length > 0 ? s.savings_institutions.join(', ') : 'Sem instituição'}
       />
