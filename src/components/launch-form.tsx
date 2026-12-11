@@ -355,7 +355,7 @@ export function LaunchForm({ request, onDone }: LaunchFormProps) {
 
       {isCredit ? (
         <EmptyState>
-          Compra no crédito entra pela fatura do cartão, com as parcelas. Esse caminho chega junto com a aba Cartão.
+          Compra no crédito entra pela fatura do cartão, com as parcelas: use “Compra no cartão”, na aba Cartão.
         </EmptyState>
       ) : null}
 

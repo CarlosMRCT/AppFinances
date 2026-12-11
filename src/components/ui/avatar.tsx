@@ -5,6 +5,7 @@ const TONES: Record<PersonTone, string> = {
   forest: 'bg-forest',
   terracotta: 'bg-terracotta',
   ink: 'bg-ink',
+  ochre: 'bg-ochre',
 };
 
 const SIZES = {

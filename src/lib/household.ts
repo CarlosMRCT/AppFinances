@@ -5,9 +5,10 @@ import { useAuth } from '@/providers/auth-provider';
 
 /**
  * Pessoas da casa. Cada uma tem uma cor fixa, usada em todo o app
- * (avatar, segmented, divisão da fatura). Casal = tinta.
+ * (avatar, segmented, divisão da fatura). Casal = tinta. Terceiro (Mãe) = ocre,
+ * a cor de "a receber".
  */
-export type PersonTone = 'forest' | 'terracotta' | 'ink';
+export type PersonTone = 'forest' | 'terracotta' | 'ink' | 'ochre';
 
 export type Person = {
   /** user_id do membro. Ausente no Casal. */

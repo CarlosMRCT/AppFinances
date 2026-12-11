@@ -75,3 +75,19 @@ export function formatDayLong(date: string, now: Date = new Date()): string {
   const prefix = date === today ? 'hoje' : date === yesterday ? 'ontem' : WEEKDAY_FORMAT.format(d);
   return `${prefix}, ${DAY_FORMAT.format(d)}`;
 }
+
+/** "2027-01" -> "Jan 2027" */
+export function formatMonthShort(month: MonthKey): string {
+  const [name = '', year = ''] = formatMonth(month).split(' ');
+  return `${name.slice(0, 3)} ${year}`;
+}
+
+/** "2027-01-03" -> "03/01" */
+export function formatDayMonth(date: string): string {
+  return `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+}
+
+/** "2027-05" visto de "2026-12" -> "maio de 2027"; no mesmo ano, só "maio". */
+export function monthNameFrom(month: MonthKey, from: MonthKey): string {
+  return month.slice(0, 4) === from.slice(0, 4) ? monthName(month) : `${monthName(month)} de ${month.slice(0, 4)}`;
+}
