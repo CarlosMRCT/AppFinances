@@ -42,6 +42,11 @@ O schema fica versionado em `supabase/migrations`. Não altere tabelas pelo pain
 Migrations atuais:
 - `20261211120000_initial_schema.sql`: tabelas com RLS por casa, profiles, RPCs `create_household` e `join_household`.
 - `20261211190000_home.sql`: números da aba Início (`home_summary`, `month_entries`, `budget_by_category`), orçamento (`set_budget`, `copy_budgets_from_previous_month`) e o autocompletar do Lançar (`description_suggestions`).
+- `20261212140000_import_attachments_debts.sql`: bucket privado `attachments` do Storage com policies por casa (caminho `household_id/AAAA/MM/arquivo`), importação de extrato (`import_category_history`, `import_existing`, `import_card_bill`) e dívidas (`debts_overview`). O bucket é criado pela própria migration; não precisa criar pelo painel.
+
+## Importar extrato
+
+Aba Importar: colar texto do app do Nubank ou do Itaú, arquivo CSV ou OFX exportado pelo Nubank (extrato da conta ou fatura) ou "Testar com exemplo". Nada é gravado antes da revisão. No Nubank, o CSV da conta tem o cabeçalho `Data,Valor,Identificador,Descrição` e o da fatura `date,title,amount`; se o app mudar o formato, o parser fica em `src/lib/import/parse.ts`.
 
 ## Configuração do Supabase Auth
 
