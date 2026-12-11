@@ -58,3 +58,43 @@ export function formatMonth(month: MonthKey): string {
 export function monthStatus(month: MonthKey, today: MonthKey = currentMonth()): 'em aberto' | 'fechado' {
   return month < today ? 'fechado' : 'em aberto';
 }
+
+const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+function parseDate(date: string): { year: number; month: number; day: number } {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) throw new Error(`Data inválida: ${date}`);
+  return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+}
+
+/** Soma dias a uma data YYYY-MM-DD (calendário puro, sem fuso). */
+export function addDays(date: string, delta: number): string {
+  const { year, month, day } = parseDate(date);
+  return new Date(Date.UTC(year, month - 1, day + delta)).toISOString().slice(0, 10);
+}
+
+/** "2026-12-07" -> "segunda, 7 de dezembro". Hoje e ontem ganham o nome. */
+export function formatDayLong(date: string, today: string = todaySaoPaulo()): string {
+  const { year, month, day } = parseDate(date);
+  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  const label = `${day} de ${MONTH_NAMES[month - 1].toLocaleLowerCase('pt-BR')}`;
+  if (date === today) return `Hoje, ${label}`;
+  if (date === addDays(today, -1)) return `Ontem, ${label}`;
+  return `${weekday.charAt(0).toLocaleUpperCase('pt-BR')}${weekday.slice(1)}, ${label}`;
+}
+
+/** "2026-12-07" -> "07/12/2026" */
+export function formatDateBR(date: string): string {
+  const { year, month, day } = parseDate(date);
+  return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+}
+
+/** "07/12/2026" -> "2026-12-07"; null se a data não existir. */
+export function parseDateBR(text: string): string | null {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
+  if (!match) return null;
+  const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return date.toISOString().slice(0, 10);
+}

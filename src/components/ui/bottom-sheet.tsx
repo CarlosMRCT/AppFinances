@@ -1,6 +1,7 @@
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
+  BottomSheetScrollView,
   BottomSheetView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
@@ -16,10 +17,12 @@ type BottomSheetProps = PropsWithChildren<{
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Conteúdo longo (formulário): rola dentro da folha e acompanha o teclado. */
+  scrollable?: boolean;
 }>;
 
 /** Folha que sobe de baixo, com altura pelo conteúdo. Fundo escurece em tinta, sem blur. */
-export function BottomSheet({ open, onClose, title, children }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, scrollable = false, children }: BottomSheetProps) {
   const ref = useRef<BottomSheetModal>(null);
   const wasOpen = useRef(false);
   const insets = useSafeAreaInsets();
@@ -59,11 +62,24 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
       onDismiss={handleDismiss}
       backdropComponent={renderBackdrop}
       backgroundStyle={styles.background}
-      handleIndicatorStyle={styles.handle}>
-      <BottomSheetView style={[styles.content, { paddingBottom: insets.bottom + space[6] }]}>
-        <Text variant="title">{title}</Text>
-        {children}
-      </BottomSheetView>
+      handleIndicatorStyle={styles.handle}
+      topInset={insets.top + space[2]}
+      keyboardBehavior="interactive"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize">
+      {scrollable ? (
+        <BottomSheetScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[6] }]}>
+          <Text variant="title">{title}</Text>
+          {children}
+        </BottomSheetScrollView>
+      ) : (
+        <BottomSheetView style={[styles.content, { paddingBottom: insets.bottom + space[6] }]}>
+          <Text variant="title">{title}</Text>
+          {children}
+        </BottomSheetView>
+      )}
     </BottomSheetModal>
   );
 }

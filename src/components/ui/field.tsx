@@ -1,18 +1,25 @@
+import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, radius, space, type } from '@/theme';
 
 import { Text } from './text';
 
-type FieldProps = TextInputProps & { label: string; error?: string };
+type FieldProps = TextInputProps & {
+  label: string;
+  error?: string;
+  /** Dentro de um BottomSheet: usa o input da folha, que sobe junto com o teclado. */
+  inSheet?: boolean;
+};
 
-export function Field({ label, error, style, ...rest }: FieldProps) {
+export function Field({ label, error, style, inSheet = false, ...rest }: FieldProps) {
+  const Input = inSheet ? BottomSheetTextInput : TextInput;
   return (
     <View style={styles.wrap}>
       <Text variant="label" color="inkSoft">
         {label}
       </Text>
-      <TextInput
+      <Input
         placeholderTextColor={colors.inkSoft}
         selectionColor={colors.forest}
         style={[styles.input, error ? { borderColor: colors.terracotta } : null, style]}
