@@ -40,6 +40,7 @@ export function PeriodProvider({ children }: PropsWithChildren) {
   return <PeriodContext.Provider value={value}>{children}</PeriodContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function usePeriod(): PeriodState {
   const ctx = useContext(PeriodContext);
   if (!ctx) throw new Error('usePeriod precisa estar dentro de <PeriodProvider>');

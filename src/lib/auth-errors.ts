@@ -8,7 +8,7 @@ const MESSAGES: Record<string, string> = {
   weak_password: 'Senha fraca. Use pelo menos 6 caracteres.',
   over_email_send_rate_limit: 'Muitos e-mails enviados. Aguarde alguns minutos e tente de novo.',
   over_request_rate_limit: 'Muitas tentativas. Aguarde um pouco e tente de novo.',
-  otp_expired: 'Código inválido ou expirado. Peça um novo.',
+  otp_expired: 'Link inválido ou expirado. Peça um novo.',
   same_password: 'A nova senha precisa ser diferente da atual.',
 };
 

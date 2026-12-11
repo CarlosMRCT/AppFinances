@@ -1,15 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
-
-import { ThemedText } from '@/components/themed';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { formatMonth } from '@/lib/month';
 import { usePeriod, type ViewMode } from '@/providers/period-provider';
 
 /** Seletor de mês (‹ Dezembro 2026 ›) e de visão (Eu / parceiro / Casal). */
 export function PeriodHeader({ partnerName = 'Parceiro(a)' }: { partnerName?: string }) {
-  const theme = useTheme();
   const { month, previousMonth, nextMonth, view, setView } = usePeriod();
 
   const options: { value: ViewMode; label: string }[] = [
@@ -19,51 +12,44 @@ export function PeriodHeader({ partnerName = 'Parceiro(a)' }: { partnerName?: st
   ];
 
   return (
-    <View style={[styles.container, { borderBottomColor: theme.border }]}>
-      <View style={styles.monthRow}>
-        <Pressable accessibilityLabel="Mês anterior" hitSlop={12} onPress={previousMonth}>
-          <Ionicons name="chevron-back" size={24} color={theme.primary} />
-        </Pressable>
-        <ThemedText variant="subtitle" style={styles.monthLabel}>
+    <div className="flex flex-col gap-2 border-b border-line px-4 pb-4 pt-2">
+      <div className="flex items-center justify-between">
+        <button type="button" aria-label="Mês anterior" onClick={previousMonth} className="p-2 text-primary">
+          <Chevron direction="left" />
+        </button>
+        <p className="flex-1 text-center text-lg font-semibold" aria-live="polite">
           {formatMonth(month)}
-        </ThemedText>
-        <Pressable accessibilityLabel="Próximo mês" hitSlop={12} onPress={nextMonth}>
-          <Ionicons name="chevron-forward" size={24} color={theme.primary} />
-        </Pressable>
-      </View>
+        </p>
+        <button type="button" aria-label="Próximo mês" onClick={nextMonth} className="p-2 text-primary">
+          <Chevron direction="right" />
+        </button>
+      </div>
 
-      <View style={[styles.segmented, { backgroundColor: theme.surface }]}>
+      <div role="group" aria-label="Visão" className="flex rounded-xl bg-line/60 p-1">
         {options.map((option) => {
           const selected = option.value === view;
           return (
-            <Pressable
+            <button
               key={option.value}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              onPress={() => setView(option.value)}
-              style={[styles.segment, selected && { backgroundColor: theme.primary }]}>
-              <ThemedText
-                numberOfLines={1}
-                style={{ color: selected ? theme.onPrimary : theme.text, fontWeight: selected ? '600' : '400' }}>
-                {option.label}
-              </ThemedText>
-            </Pressable>
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setView(option.value)}
+              className={`flex-1 truncate rounded-lg py-2 text-sm ${
+                selected ? 'bg-primary font-semibold text-on-primary' : 'text-ink'
+              }`}>
+              {option.label}
+            </button>
           );
         })}
-      </View>
-    </View>
+      </div>
+    </div>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthLabel: { textAlign: 'center', flex: 1 },
-  segmented: { flexDirection: 'row', borderRadius: 10, padding: 3 },
-  segment: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
-});
+function Chevron({ direction }: { direction: 'left' | 'right' }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+      <path d={direction === 'left' ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6'} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
