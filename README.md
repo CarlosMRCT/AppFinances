@@ -1,6 +1,6 @@
-# Finanças a Dois
+# nosso bolso
 
-App mobile (Expo + Supabase) de controle financeiro pessoal e do casal. Contexto e regras do projeto em [CLAUDE.md](CLAUDE.md).
+App web, pensado primeiro para o celular (Vite + React + Supabase), de controle financeiro pessoal e do casal. Contexto e regras do projeto em [CLAUDE.md](CLAUDE.md).
 
 ## Como rodar
 
@@ -8,15 +8,17 @@ App mobile (Expo + Supabase) de controle financeiro pessoal e do casal. Contexto
 2. Em **Project Settings > API**, copie a **Project URL** e a **anon/publishable key** (nunca a `service_role`).
 3. Copie `.env.example` para `.env` e preencha:
    ```
-   EXPO_PUBLIC_SUPABASE_URL=...
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=...
+   VITE_SUPABASE_URL=...
+   VITE_SUPABASE_ANON_KEY=...
    ```
 4. Instale e rode:
    ```bash
    npm install
-   npx expo start
+   npm run dev
    ```
-5. Abra no celular com o app **Expo Go** (leia o QR code).
+5. Abra `http://localhost:5173`. Para testar no celular na mesma rede, rode `npm run dev -- --host` e abra o endereço de rede que aparecer.
+
+A vitrine dos componentes base fica em `http://localhost:5173/componentes` (só em desenvolvimento, funciona sem Supabase).
 
 ## Configuração do Supabase Auth
 
@@ -28,6 +30,7 @@ App mobile (Expo + Supabase) de controle financeiro pessoal e do casal. Contexto
 ## Validação
 
 ```bash
+npm run build
 npx tsc --noEmit
-npx expo lint
+npm run lint
 ```
