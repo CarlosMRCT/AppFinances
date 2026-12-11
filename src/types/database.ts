@@ -456,6 +456,7 @@ export type Database = {
           display_name: string;
           nickname: string | null;
           color: Database['public']['Enums']['profile_color'] | null;
+          pix_key: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -464,6 +465,7 @@ export type Database = {
           display_name?: string;
           nickname?: string | null;
           color?: Database['public']['Enums']['profile_color'] | null;
+          pix_key?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -472,6 +474,7 @@ export type Database = {
           display_name?: string;
           nickname?: string | null;
           color?: Database['public']['Enums']['profile_color'] | null;
+          pix_key?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -581,6 +584,7 @@ export type Database = {
           to_user: string;
           amount_cents: number;
           settled_at: string;
+          transaction_id: string | null;
         };
         Insert: {
           id?: string;
@@ -590,6 +594,7 @@ export type Database = {
           to_user: string;
           amount_cents: number;
           settled_at?: string;
+          transaction_id?: string | null;
         };
         Update: {
           id?: string;
@@ -599,6 +604,7 @@ export type Database = {
           to_user?: string;
           amount_cents?: number;
           settled_at?: string;
+          transaction_id?: string | null;
         };
         Relationships: [
           {
@@ -881,6 +887,36 @@ export type Database = {
         }[];
       };
       my_household_id: { Args: never; Returns: string };
+      generate_recurring_for_month: { Args: { p_month: string }; Returns: number };
+      card_overview: { Args: { p_card_id: string; p_month: string }; Returns: Json };
+      create_card_purchase: {
+        Args: {
+          p_card_id: string;
+          p_description: string;
+          p_installment_cents: number;
+          p_installments: number;
+          p_responsible: Database['public']['Enums']['card_responsible'];
+          p_category_id?: string | null;
+          p_purchase_date?: string | null;
+          p_third_party_id?: string | null;
+        };
+        Returns: string;
+      };
+      set_card_purchase_responsible: {
+        Args: {
+          p_purchase_id: string;
+          p_responsible: Database['public']['Enums']['card_responsible'];
+          p_third_party_id?: string | null;
+        };
+        Returns: undefined;
+      };
+      delete_card_purchase: { Args: { p_purchase_id: string }; Returns: undefined };
+      register_third_party_payment: {
+        Args: { p_card_id: string; p_bill_month: string; p_third_party_id: string };
+        Returns: number;
+      };
+      couple_settlement: { Args: { p_month: string }; Returns: Json };
+      settle_couple_month: { Args: { p_month: string }; Returns: Json };
       set_budget: {
         Args: { p_month: string; p_owner: string | null; p_category_id: string; p_expected_cents: number };
         Returns: undefined;

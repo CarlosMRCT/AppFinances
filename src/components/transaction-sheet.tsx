@@ -30,7 +30,7 @@ import {
 } from '@/hooks/use-month-data';
 import { hapticConfirm } from '@/lib/haptics';
 import { PAYMENT_LABELS } from '@/lib/labels';
-import { addDays, formatDateBR, parseDateBR, todaySaoPaulo } from '@/lib/month';
+import { addDays, formatDateBR, maskDateInput, parseDateBR, todaySaoPaulo } from '@/lib/month';
 import { colors, space } from '@/theme';
 import type { Enums, TablesInsert } from '@/types/database';
 
@@ -416,8 +416,7 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
 
       {method === 'credit' ? (
         <EmptyState>
-          Compra no crédito entra pela fatura do cartão, com parcelas. Esse fluxo chega na etapa do cartão; por
-          enquanto, escolha outra forma de pagamento.
+          Compra no crédito entra pela aba Cartão, em Compra no cartão, já com as parcelas e o responsável.
         </EmptyState>
       ) : null}
 
@@ -452,7 +451,7 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
                 keyboardType="number-pad"
                 maxLength={10}
                 value={field.value}
-                onChangeText={(text) => field.onChange(maskDate(text))}
+                onChangeText={(text) => field.onChange(maskDateInput(text))}
                 onBlur={field.onBlur}
                 error={errors.dateText?.message}
               />
@@ -523,14 +522,6 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
       />
     </View>
   );
-}
-
-/** Digitando só números: 07122026 -> 07/12/2026. */
-function maskDate(text: string): string {
-  const digits = text.replace(/\D/g, '').slice(0, 8);
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
 }
 
 const styles = StyleSheet.create({

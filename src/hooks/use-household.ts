@@ -67,7 +67,7 @@ function toMember(profile: Profile): Member {
 }
 
 /** Profiles visíveis pela RLS: o meu e o de quem divide a casa comigo. */
-function useHouseholdProfiles() {
+export function useHouseholdProfiles() {
   const membership = useMyMembership();
   const householdId = membership.data?.household_id;
   return useQuery({

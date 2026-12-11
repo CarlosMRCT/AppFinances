@@ -98,3 +98,29 @@ export function parseDateBR(text: string): string | null {
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
   return date.toISOString().slice(0, 10);
 }
+
+/** "2027-01" -> "Jan 2027" */
+export function formatMonthShort(month: MonthKey): string {
+  const { year, month: m } = parseMonth(month);
+  return `${MONTH_NAMES[m - 1].slice(0, 3)} ${year}`;
+}
+
+/** "2027-01" -> "janeiro" */
+export function monthNameLower(month: MonthKey): string {
+  const { month: m } = parseMonth(month);
+  return MONTH_NAMES[m - 1].toLocaleLowerCase('pt-BR');
+}
+
+/** "2027-01-03" -> "03/01" */
+export function formatDayMonth(date: string): string {
+  const { month, day } = parseDate(date);
+  return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}`;
+}
+
+/** Digitando só números: 07122026 -> 07/12/2026. */
+export function maskDateInput(text: string): string {
+  const digits = text.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}

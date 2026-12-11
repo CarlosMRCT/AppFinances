@@ -13,13 +13,15 @@ type RowProps = {
   /** Valor (Money) ou texto curto, alinhado à direita. */
   trailing?: ReactNode;
   onPress?: () => void;
+  /** Ação secundária (ex.: excluir), sem botão visível. */
+  onLongPress?: () => void;
   /** Esconde o divisor (última linha do bloco). */
   last?: boolean;
   accessibilityLabel?: string;
 };
 
 /** Linha de extrato: descrição à esquerda, valor à direita, divisor de 1px. */
-export function Row({ title, subtitle, leading, trailing, onPress, last, accessibilityLabel }: RowProps) {
+export function Row({ title, subtitle, leading, trailing, onPress, onLongPress, last, accessibilityLabel }: RowProps) {
   const content = (
     <>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
@@ -37,7 +39,7 @@ export function Row({ title, subtitle, leading, trailing, onPress, last, accessi
 
   const rowStyle = [styles.row, !last && styles.divider];
 
-  if (!onPress) {
+  if (!onPress && !onLongPress) {
     return <View style={rowStyle}>{content}</View>;
   }
 
@@ -46,6 +48,7 @@ export function Row({ title, subtitle, leading, trailing, onPress, last, accessi
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       onPress={onPress}
+      onLongPress={onLongPress}
       style={({ pressed }) => [rowStyle, pressed && { backgroundColor: colors.sand }]}>
       {content}
     </Pressable>
