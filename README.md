@@ -33,6 +33,17 @@ npx supabase gen types typescript --linked --schema public > src/types/database.
 - `SEU_PROJECT_REF` é o trecho da URL do projeto (`https://SEU_PROJECT_REF.supabase.co`). O `link` pede a senha do banco (Project Settings > Database).
 - Sem `--remote`, versões recentes da CLI tentam o banco local (Docker) e falham com `ECONNREFUSED 127.0.0.1:54322`.
 - Depois de cada migration nova: `db push --remote` e regerar os tipos.
+- A migration `20261214120000_import_attachments_debts.sql` cria o bucket privado `attachments` no Storage e as policies dele (só membros da casa leem e gravam em `household_id/AAAA/MM/arquivo`). Não precisa criar nada pelo painel.
+
+## Importar extrato
+
+Formatos lidos (aba Importar):
+
+- **Nubank, conta (CSV)**: `Data,Valor,Identificador,Descrição`, data `DD/MM/AAAA`, valor com ponto e sinal.
+- **Nubank, fatura (CSV)**: `date,title,amount`, data `AAAA-MM-DD`, compra positiva, pagamento negativo. "Parcela 2/4" vira compra parcelada com as parcelas que faltam.
+- **OFX** (conta ou fatura) e **texto colado** do app do Nubank ou do Itaú (uma linha por lançamento ou blocos data/descrição/valor).
+
+O layout dos CSVs foi conferido em ferramentas que importam esses arquivos, não em documentação oficial do Nubank. Se um arquivo não for reconhecido, abra-o num editor de texto e confira o cabeçalho.
 
 ## Configuração do Supabase Auth
 
