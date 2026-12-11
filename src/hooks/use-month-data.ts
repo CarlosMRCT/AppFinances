@@ -39,7 +39,14 @@ export type HomeSummary = {
     count: number;
     items: { id: string; description: string; day_of_month: number; amount_cents: number }[];
   };
-  reconciliation: { checked: boolean; checked_at: string | null };
+  /** Conferência de quem está logado. checked = saldo do banco informado e diferença zero. */
+  reconciliation: {
+    checked: boolean;
+    informed: boolean;
+    /** banco - calculado. Nulo sem saldo do banco. */
+    difference_cents: number | null;
+    checked_at: string | null;
+  };
 };
 
 /** Raiz das chaves: qualquer lançamento salvo invalida tudo que depende do mês. */

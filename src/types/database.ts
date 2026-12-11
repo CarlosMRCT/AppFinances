@@ -926,6 +926,40 @@ export type Database = {
       join_household: { Args: { invite_code: string }; Returns: HouseholdRow };
       shares_household_with: { Args: { p_user_id: string }; Returns: boolean };
       today_sao_paulo: { Args: never; Returns: string };
+      savings_overview: { Args: never; Returns: Json };
+      savings_box_history: {
+        Args: { p_box_id: string };
+        Returns: {
+          id: string;
+          date: string;
+          competence_month: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          status: Database['public']['Enums']['transaction_status'];
+          description: string;
+          amount_cents: number;
+          signed_cents: number;
+        }[];
+      };
+      savings_deposit: {
+        Args: { p_box_id: string; p_amount_cents: number; p_date?: string | null; p_competence_month?: string | null };
+        Returns: string;
+      };
+      savings_withdraw: {
+        Args: { p_box_id: string; p_amount_cents: number; p_date?: string | null; p_competence_month?: string | null };
+        Returns: string;
+      };
+      delete_savings_box: { Args: { p_box_id: string }; Returns: undefined };
+      reconciliation: { Args: { p_month: string }; Returns: Json };
+      save_reconciliation: {
+        Args: {
+          p_month: string;
+          p_opening_cents: number;
+          p_bank_balance_cents?: number | null;
+          p_bank_balance_at?: string | null;
+        };
+        Returns: undefined;
+      };
+      set_transaction_reconciled: { Args: { p_transaction_id: string; p_reconciled: boolean }; Returns: undefined };
     };
     Enums: {
       attachment_kind: 'receipt' | 'invoice' | 'payslip' | 'bank_statement' | 'card_bill' | 'other';
