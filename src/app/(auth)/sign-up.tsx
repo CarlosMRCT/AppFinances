@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -52,9 +52,7 @@ export default function SignUpScreen() {
   if (pendingConfirmation) {
     return (
       <AuthScreen title="Confirme seu e-mail" subtitle="Enviamos um link de confirmação. Depois de confirmar, volte e entre.">
-        <Link href="/sign-in" asChild>
-          <Button title="Ir para o login" />
-        </Link>
+        <Button title="Ir para o login" onPress={() => router.navigate('/sign-in')} />
       </AuthScreen>
     );
   }
@@ -123,9 +121,7 @@ export default function SignUpScreen() {
       />
       {serverError ? <ThemedText color="expense">{serverError}</ThemedText> : null}
       <Button title="Criar conta" loading={isSubmitting} onPress={submit} />
-      <Link href="/sign-in" asChild>
-        <Button variant="link" title="Já tenho conta" />
-      </Link>
+      <Button variant="link" title="Já tenho conta" onPress={() => router.navigate('/sign-in')} />
     </AuthScreen>
   );
 }

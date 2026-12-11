@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Link, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
@@ -22,13 +22,15 @@ export default function MoreScreen() {
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.list}>
       {ITEMS.map((item) => (
-        <Link key={item.label} href={item.href} asChild>
-          <Pressable style={[styles.row, { backgroundColor: theme.surface }]}>
-            <Ionicons name={item.icon} size={22} color={theme.primary} />
-            <ThemedText style={styles.label}>{item.label}</ThemedText>
-            <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
-          </Pressable>
-        </Link>
+        <Pressable
+          key={item.label}
+          accessibilityRole="button"
+          onPress={() => router.push(item.href)}
+          style={({ pressed }) => [styles.row, { backgroundColor: theme.surface, opacity: pressed ? 0.7 : 1 }]}>
+          <Ionicons name={item.icon} size={22} color={theme.primary} />
+          <ThemedText style={styles.label}>{item.label}</ThemedText>
+          <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
+        </Pressable>
       ))}
     </ScrollView>
   );

@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { AuthScreen } from '@/components/auth-screen';
@@ -72,9 +72,7 @@ export default function ForgotPasswordScreen() {
         />
         {error ? <ThemedText color="expense">{error}</ThemedText> : null}
         <Button title="Enviar código" loading={loading} onPress={sendCode} />
-        <Link href="/sign-in" asChild>
-          <Button variant="link" title="Voltar ao login" />
-        </Link>
+        <Button variant="link" title="Voltar ao login" onPress={() => router.navigate('/sign-in')} />
       </AuthScreen>
     );
   }

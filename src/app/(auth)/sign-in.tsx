@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -68,12 +68,8 @@ export default function SignInScreen() {
       />
       {serverError ? <ThemedText color="expense">{serverError}</ThemedText> : null}
       <Button title="Entrar" loading={isSubmitting} onPress={submit} />
-      <Link href="/forgot-password" asChild>
-        <Button variant="link" title="Esqueci a senha" />
-      </Link>
-      <Link href="/sign-up" asChild>
-        <Button variant="link" title="Criar conta" />
-      </Link>
+      <Button variant="link" title="Esqueci a senha" onPress={() => router.navigate('/forgot-password')} />
+      <Button variant="link" title="Criar conta" onPress={() => router.navigate('/sign-up')} />
     </AuthScreen>
   );
 }
