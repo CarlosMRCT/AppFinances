@@ -59,3 +59,19 @@ export function isMonthKey(value: string | null): value is MonthKey {
 export function monthName(month: MonthKey): string {
   return formatMonth(month).split(' ')[0]!.toLowerCase();
 }
+
+const DAY_FORMAT = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const WEEKDAY_FORMAT = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 'UTC' });
+
+/**
+ * "2026-12-10" -> "quinta-feira, 10 de dezembro"; hoje e ontem (em São Paulo)
+ * viram "hoje, 11 de dezembro" e "ontem, 10 de dezembro".
+ * A data é só calendário: formata em UTC para o fuso do aparelho não trocar o dia.
+ */
+export function formatDayLong(date: string, now: Date = new Date()): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  const today = todaySaoPaulo(now);
+  const yesterday = todaySaoPaulo(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+  const prefix = date === today ? 'hoje' : date === yesterday ? 'ontem' : WEEKDAY_FORMAT.format(d);
+  return `${prefix}, ${DAY_FORMAT.format(d)}`;
+}

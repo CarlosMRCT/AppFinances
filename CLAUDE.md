@@ -39,3 +39,4 @@ Direção: caderno de contas da casa. Papel, tinta e carimbo. Nada de cara de te
 - Utilitários próprios: `tabular`, `pt-safe`, `pb-safe` (safe area do iPhone).
 - Navegação: abas Início (/), Cartão (/cartao), Importar (/importar), Morar juntos (/morar-juntos); Ajustes (/ajustes) pelo avatar. Mês e visão ficam na URL: `?mes=2026-12&visao=casal` (ou o slug da pessoa). Use `usePeriod()` para ler e trocar.
 - Estado vazio: uma frase útil escrita à mão, com `<EmptyState>`, sem ilustração.
+- Números das telas: RPCs do Postgres (ex.: `home_summary`, `month_entries`, `budget_by_category`), lidas pelos hooks de `src/lib/ledger.ts`. O front não soma valores; percentuais também vêm prontos. Visão: `p_person` = user_id da pessoa, nulo = Casal.

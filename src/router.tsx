@@ -8,6 +8,8 @@ import { HomeScreen } from '@/screens/home';
 import { ImportScreen } from '@/screens/import';
 import { LivingTogetherScreen } from '@/screens/living-together';
 import { SettingsLayout, SettingsScreen, SettingsSectionScreen } from '@/screens/settings';
+import { BudgetSettingsScreen } from '@/screens/settings-budget';
+import { FixedSettingsScreen } from '@/screens/settings-fixed';
 
 const routes: RouteObject[] = [
   {
@@ -35,6 +37,8 @@ const routes: RouteObject[] = [
         element: <SettingsLayout />,
         children: [
           { index: true, element: <SettingsScreen /> },
+          { path: 'orcamento', element: <BudgetSettingsScreen /> },
+          { path: 'fixos', element: <FixedSettingsScreen /> },
           { path: ':secao', element: <SettingsSectionScreen /> },
         ],
       },

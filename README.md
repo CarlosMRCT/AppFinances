@@ -20,6 +20,29 @@ App web, pensado primeiro para o celular (Vite + React + Supabase), de controle 
 
 A vitrine dos componentes base fica em `http://localhost:5173/componentes` (só em desenvolvimento, funciona sem Supabase).
 
+## Banco de dados (migrations)
+
+O schema fica versionado em `supabase/migrations`. Não altere tabelas pelo painel: crie uma migration nova.
+
+1. Faça login no CLI e vincule a pasta ao projeto (o `project-ref` é o trecho da Project URL antes de `.supabase.co`; o CLI pede a senha do banco):
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref SEU_PROJECT_REF
+   ```
+2. Confira e aplique:
+   ```bash
+   npx supabase db push --dry-run
+   npx supabase db push
+   ```
+3. Gere os tipos de novo a partir do banco:
+   ```bash
+   npx supabase gen types typescript --linked > src/types/database.ts
+   ```
+
+Migrations atuais:
+- `20261211120000_initial_schema.sql`: tabelas com RLS por casa, profiles, RPCs `create_household` e `join_household`.
+- `20261211190000_home.sql`: números da aba Início (`home_summary`, `month_entries`, `budget_by_category`), orçamento (`set_budget`, `copy_budgets_from_previous_month`) e o autocompletar do Lançar (`description_suggestions`).
+
 ## Configuração do Supabase Auth
 
 - **Authentication > Sign In / Providers > Email**: habilitado.

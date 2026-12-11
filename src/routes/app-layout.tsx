@@ -32,6 +32,8 @@ export function TabsLayout() {
 
   // Grava mês e visão na URL já na primeira visita, para o link copiado abrir no mesmo lugar.
   useEffect(() => {
+    // Antes de a casa carregar, a visão da URL ainda não tem pessoa: não sobrescrever.
+    if (!period.ready) return;
     if (params.get('mes') !== period.month || params.get('visao') !== period.person.slug) {
       setParams(
         (prev) => {
@@ -43,7 +45,7 @@ export function TabsLayout() {
         { replace: true },
       );
     }
-  }, [params, period.month, period.person.slug, setParams]);
+  }, [params, period.ready, period.month, period.person.slug, setParams]);
 
   return (
     <div className="min-h-dvh">
@@ -52,7 +54,7 @@ export function TabsLayout() {
         monthClosed={period.closed}
         onPreviousMonth={period.previousMonth}
         onNextMonth={period.nextMonth}
-        onLaunch={openLaunch}
+        onLaunch={() => openLaunch(period.personId)}
         account={account}
         accountHref={`/ajustes${search}`}
         people={period.people}
