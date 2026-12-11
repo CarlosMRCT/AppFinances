@@ -17,6 +17,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="categories" options={{ title: 'Categorias' }} />
       <Stack.Screen name="fixed" options={{ title: 'Fixos' }} />
       <Stack.Screen name="savings" options={{ title: 'Caixinha' }} />
+      <Stack.Screen name="budget" options={{ title: 'Orçamento' }} />
     </Stack>
   );
 }

@@ -68,11 +68,16 @@ export function AppHeader() {
           onChange={setView}
           options={[
             { value: 'me', label: me.name, leading: <Avatar name={me.name} color={me.color} size={20} /> },
-            {
-              value: 'partner',
-              label: partner.name,
-              leading: <Avatar name={partner.name} color={partner.color} size={20} />,
-            },
+            // Enquanto a outra pessoa não entrou na casa, a visão dela não aparece.
+            ...(partner
+              ? [
+                  {
+                    value: 'partner' as const,
+                    label: partner.name,
+                    leading: <Avatar name={partner.name} color={partner.color} size={20} />,
+                  },
+                ]
+              : []),
             { value: 'couple', label: couple.name, leading: <Avatar name={couple.name} color={couple.color} size={20} /> },
           ]}
         />
