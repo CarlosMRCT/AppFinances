@@ -300,14 +300,17 @@ function BillCard({
     <Card className="flex flex-col gap-4">
       <div>
         <div className="flex items-baseline justify-between gap-3">
-          <Text variant="caption">
-            {bill.card_name} · Fatura · {formatMonthShort(month)}
-          </Text>
+          <Text variant="caption">Fatura · {formatMonthShort(month)}</Text>
           <Text variant="caption" className="tabular">
-            fecha {formatDayMonth(bill.closing_date)} · vence {formatDayMonth(bill.due_date)}
+            fecha {formatDayMonth(bill.closing_date)}
           </Text>
         </div>
-        <Money cents={bill.total_cents} size="display" tone="neutral" className="mt-1 block text-left" />
+        <div className="mt-1">
+          <Money cents={bill.total_cents} size="display" tone="neutral" />
+        </div>
+        <Text variant="caption" className="tabular">
+          {bill.card_name} · vence {formatDayMonth(bill.due_date)}
+        </Text>
       </div>
 
       {bill.total_cents > 0 ? (
@@ -337,7 +340,7 @@ function BillCard({
               <Avatar person={people[c.key]} size="xs" decorative />
               <span className="truncate">{people[c.key].name}</span>
             </span>
-            <Money cents={c.cents} tone="neutral" className="text-left" />
+            <Money cents={c.cents} tone="neutral" className="self-start" />
             <span className="tabular text-[13px] leading-5 text-ink-soft">
               {c.pct === null ? 'sem compras' : `${c.pct}%`}
             </span>
@@ -734,8 +737,8 @@ function PurchaseForm({
         hint={
           firstBill
             ? Number.isInteger(installments) && installments > 1
-              ? `1ª parcela na fatura de ${formatMonth(firstBill).toLowerCase()}`
-              : `Cai na fatura de ${formatMonth(firstBill).toLowerCase()}`
+              ? `1ª parcela na fatura de ${formatMonth(firstBill).toLowerCase().replace(' ', ' de ')}`
+              : `Cai na fatura de ${formatMonth(firstBill).toLowerCase().replace(' ', ' de ')}`
             : undefined
         }
         {...register('date')}
@@ -913,11 +916,11 @@ function SettlementSection({ month }: { month: MonthKey }) {
                   title={i.description}
                   subtitle={
                     i.kind === 'settlement'
-                      ? `Pix de ${name(i.creditor)} para ${name(i.debtor)} · ${formatDayMonth(i.date)}`
-                      : `${name(i.creditor)} pagou · parte de ${name(i.debtor)} · ${formatDayMonth(i.date)}`
+                      ? `${formatDayMonth(i.date)} · Pix de ${name(i.creditor)} para ${name(i.debtor)}`
+                      : `${formatDayMonth(i.date)} · ${name(i.creditor)} pagou ${formatBRL(i.amount_cents)}`
                   }
                   trailing={<Money cents={i.advanced_cents} tone="neutral" />}
-                  trailingCaption={i.kind === 'settlement' ? 'acerto' : `de ${formatBRL(i.amount_cents)}`}
+                  trailingCaption={i.kind === 'settlement' ? 'acerto' : `parte de ${name(i.debtor)}`}
                 />
               );
             })}

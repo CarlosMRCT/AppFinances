@@ -59,7 +59,7 @@ export function FixedSettingsScreen() {
         subtitle={[`dia ${item.day_of_month}`, item.categories?.name, PAYMENT_LABEL[item.payment_method]]
           .filter(Boolean)
           .join(' · ')}
-        trailing={<Money cents={item.amount_cents} tone={item.is_active ? 'neutral' : 'planned'} />}
+        trailing={<Money cents={item.amount_cents} tone="neutral" className={item.is_active ? undefined : 'opacity-60'} />}
       />
     );
   };
@@ -222,6 +222,9 @@ function RecurringForm({ item, onDone }: { item: RecurringItem | null; onDone: (
   const categoryOptions = (categories.data ?? [])
     .filter((c) => c.kind === 'expense')
     .map((c) => ({ value: c.id, label: c.name }));
+
+  // O select nativo só mostra a categoria salva se as opções já existirem ao montar.
+  if (categories.isPending) return <Text tone="soft">Carregando…</Text>;
 
   return (
     <form noValidate onSubmit={(e) => void onSubmit(e)} className="flex flex-col gap-4">
