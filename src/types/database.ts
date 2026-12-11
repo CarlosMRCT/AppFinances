@@ -832,6 +832,59 @@ export type Database = {
     };
     Functions: {
       add_months: { Args: { p_month: string; p_delta: number }; Returns: string };
+      category_budget: {
+        Args: { p_month: string; p_person?: string | null };
+        Returns: {
+          category_id: string | null;
+          category_name: string;
+          expected_cents: number;
+          spent_cents: number;
+          spent_bp: number | null;
+        }[];
+      };
+      copy_budgets_from_previous_month: { Args: { p_month: string; p_owner?: string | null }; Returns: number };
+      description_suggestions: {
+        Args: { p_query: string; p_limit?: number };
+        Returns: {
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          category_id: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          last_date: string;
+        }[];
+      };
+      home_summary: { Args: { p_month: string; p_person?: string | null }; Returns: Json };
+      month_movements: {
+        Args: {
+          p_month: string;
+          p_person?: string | null;
+          p_status?: Database['public']['Enums']['transaction_status'] | null;
+        };
+        Returns: {
+          id: string;
+          date: string;
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          status: Database['public']['Enums']['transaction_status'];
+          amount_cents: number;
+          share_cents: number;
+          signed_cents: number;
+          day_total_cents: number;
+          owner_id: string;
+          paid_by: string | null;
+          scope: Database['public']['Enums']['expense_scope'];
+          owner_share_pct: number | null;
+          category_id: string | null;
+          category_name: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          is_refund: boolean;
+        }[];
+      };
+      my_household_id: { Args: never; Returns: string };
+      set_budget: {
+        Args: { p_month: string; p_owner: string | null; p_category_id: string; p_expected_cents: number };
+        Returns: undefined;
+      };
       create_household: { Args: { name: string }; Returns: HouseholdRow };
       is_household_member: { Args: { p_household_id: string }; Returns: boolean };
       join_household: { Args: { invite_code: string }; Returns: HouseholdRow };
