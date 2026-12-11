@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { AuthScreen } from '@/components/auth-screen';
-import { Button, Field, ThemedText } from '@/components/themed';
+import { Button, Field, Text } from '@/components/ui';
 import { authErrorMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
@@ -70,9 +70,9 @@ export default function ForgotPasswordScreen() {
           value={email}
           onChangeText={setEmail}
         />
-        {error ? <ThemedText color="expense">{error}</ThemedText> : null}
+        {error ? <Text color="terracotta">{error}</Text> : null}
         <Button title="Enviar código" loading={loading} onPress={sendCode} />
-        <Button variant="link" title="Voltar ao login" onPress={() => router.navigate('/sign-in')} />
+        <Button variant="text" title="Voltar ao login" onPress={() => router.navigate('/sign-in')} />
       </AuthScreen>
     );
   }
@@ -81,9 +81,9 @@ export default function ForgotPasswordScreen() {
     <AuthScreen title="Nova senha" subtitle={`Digite o código enviado para ${email.trim()}.`}>
       <Field label="Código" keyboardType="number-pad" autoComplete="one-time-code" value={code} onChangeText={setCode} />
       <Field label="Nova senha" secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} />
-      {error ? <ThemedText color="expense">{error}</ThemedText> : null}
+      {error ? <Text color="terracotta">{error}</Text> : null}
       <Button title="Salvar nova senha" loading={loading} onPress={resetPassword} />
-      <Button variant="link" title="Reenviar código" onPress={sendCode} />
+      <Button variant="text" title="Reenviar código" onPress={sendCode} />
     </AuthScreen>
   );
 }

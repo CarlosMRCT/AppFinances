@@ -50,3 +50,11 @@ export function formatMonth(month: MonthKey): string {
   const { year, month: m } = parseMonth(month);
   return `${MONTH_NAMES[m - 1]} ${year}`;
 }
+
+/**
+ * Situação do mês no seletor. Provisório: meses anteriores ao atual contam como fechados.
+ * Quando existir o fechamento de mês no banco, trocar por esse dado.
+ */
+export function monthStatus(month: MonthKey, today: MonthKey = currentMonth()): 'em aberto' | 'fechado' {
+  return month < today ? 'fechado' : 'em aberto';
+}

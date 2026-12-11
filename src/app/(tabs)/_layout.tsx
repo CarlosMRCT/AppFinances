@@ -1,34 +1,43 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { CouchIcon, CreditCardIcon, HouseSimpleIcon, TrayArrowDownIcon, type Icon } from 'phosphor-react-native';
 import type { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '@/hooks/use-theme';
+import { AppHeader } from '@/components/app-header';
+import { colors, fonts } from '@/theme';
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
-
-function tabIcon(name: IconName) {
-  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Ionicons name={name} color={typeof color === 'string' ? color : undefined} size={size} />;
+function tabIcon(IconComponent: Icon) {
+  function TabIcon({ color }: { color: ColorValue }) {
+    return <IconComponent size={24} weight="regular" color={typeof color === 'string' ? color : colors.inkSoft} />;
   }
   return TabIcon;
 }
 
 export default function TabsLayout() {
-  const theme = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: theme.primary,
-        tabBarInactiveTintColor: theme.textSecondary,
+        header: () => <AppHeader />,
+        sceneStyle: { backgroundColor: colors.paper },
+        tabBarActiveTintColor: colors.forest,
+        tabBarInactiveTintColor: colors.inkSoft,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopWidth: 1,
+          borderTopColor: colors.line,
+          elevation: 0,
+          shadowOpacity: 0,
+          height: 68 + insets.bottom,
+          paddingTop: 4,
+          paddingBottom: insets.bottom + 8,
+        },
+        tabBarLabelStyle: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16 },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Resumo', tabBarIcon: tabIcon('pie-chart-outline') }} />
-      <Tabs.Screen name="transactions" options={{ title: 'Lançamentos', tabBarIcon: tabIcon('list-outline') }} />
-      <Tabs.Screen name="card" options={{ title: 'Cartão', tabBarIcon: tabIcon('card-outline') }} />
-      <Tabs.Screen
-        name="more"
-        options={{ title: 'Mais', headerShown: false, tabBarIcon: tabIcon('ellipsis-horizontal-circle-outline') }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: tabIcon(HouseSimpleIcon) }} />
+      <Tabs.Screen name="card" options={{ title: 'Cartão', tabBarIcon: tabIcon(CreditCardIcon) }} />
+      <Tabs.Screen name="import" options={{ title: 'Importar', tabBarIcon: tabIcon(TrayArrowDownIcon) }} />
+      <Tabs.Screen name="living-together" options={{ title: 'Morar juntos', tabBarIcon: tabIcon(CouchIcon) }} />
     </Tabs>
   );
 }

@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { AuthScreen } from '@/components/auth-screen';
-import { Button, Field, ThemedText } from '@/components/themed';
+import { Button, Field, Text } from '@/components/ui';
 import { authErrorMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
@@ -33,7 +33,7 @@ export default function SignInScreen() {
   const submit = () => void handleSubmit(onSubmit)();
 
   return (
-    <AuthScreen title="Finanças a Dois" subtitle="Entre na sua conta">
+    <AuthScreen title="nosso bolso" subtitle="Entre na sua conta.">
       <Controller
         control={control}
         name="email"
@@ -66,10 +66,10 @@ export default function SignInScreen() {
           />
         )}
       />
-      {serverError ? <ThemedText color="expense">{serverError}</ThemedText> : null}
+      {serverError ? <Text color="terracotta">{serverError}</Text> : null}
       <Button title="Entrar" loading={isSubmitting} onPress={submit} />
-      <Button variant="link" title="Esqueci a senha" onPress={() => router.navigate('/forgot-password')} />
-      <Button variant="link" title="Criar conta" onPress={() => router.navigate('/sign-up')} />
+      <Button variant="text" title="Esqueci a senha" onPress={() => router.navigate('/forgot-password')} />
+      <Button variant="text" title="Criar conta" onPress={() => router.navigate('/sign-up')} />
     </AuthScreen>
   );
 }

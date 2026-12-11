@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { AuthScreen } from '@/components/auth-screen';
-import { Button, Field, ThemedText } from '@/components/themed';
+import { Button, Field, Text } from '@/components/ui';
 import { authErrorMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
@@ -119,9 +119,9 @@ export default function SignUpScreen() {
           />
         )}
       />
-      {serverError ? <ThemedText color="expense">{serverError}</ThemedText> : null}
+      {serverError ? <Text color="terracotta">{serverError}</Text> : null}
       <Button title="Criar conta" loading={isSubmitting} onPress={submit} />
-      <Button variant="link" title="Já tenho conta" onPress={() => router.navigate('/sign-in')} />
+      <Button variant="text" title="Já tenho conta" onPress={() => router.navigate('/sign-in')} />
     </AuthScreen>
   );
 }
