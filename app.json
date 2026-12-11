@@ -8,9 +8,11 @@
     "scheme": "financasadois",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.nossobolso.app"
     },
     "android": {
+      "package": "com.nossobolso.app",
       "adaptiveIcon": {
         "backgroundColor": "#F8F7F4",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
