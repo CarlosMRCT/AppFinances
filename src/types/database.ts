@@ -974,6 +974,124 @@ export type Database = {
       seed_default_categories: { Args: { p_household_id: string }; Returns: undefined };
       shares_household_with: { Args: { p_user_id: string }; Returns: boolean };
       today_sp: { Args: Record<PropertyKey, never>; Returns: string };
+      // 20261211190000_home.sql (escrito à mão no formato do gerador; regenerar com `supabase gen types`).
+      share_cents: {
+        Args: {
+          p_amount: number;
+          p_scope: Database['public']['Enums']['transaction_scope'];
+          p_owner: string;
+          p_owner_pct: number;
+          p_person: string;
+        };
+        Returns: number;
+      };
+      signed_cents: {
+        Args: { p_kind: Database['public']['Enums']['transaction_kind']; p_cents: number };
+        Returns: number;
+      };
+      entries_for_view: {
+        Args: { p_month: string; p_person?: string | null };
+        Returns: {
+          id: string;
+          date: string;
+          created_at: string;
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          status: Database['public']['Enums']['transaction_status'];
+          payment_method: Database['public']['Enums']['payment_method'];
+          category_id: string | null;
+          owner_id: string;
+          paid_by: string;
+          scope: Database['public']['Enums']['transaction_scope'];
+          owner_share_pct: number | null;
+          is_refund: boolean;
+          third_party_id: string | null;
+          savings_box_id: string | null;
+          reconciled: boolean;
+          amount_cents: number;
+          view_cents: number;
+        }[];
+      };
+      home_summary: {
+        Args: { p_month: string; p_person?: string | null };
+        Returns: {
+          income_cents: number;
+          refunds_cents: number;
+          savings_in_cents: number;
+          base_cents: number;
+          spent_cents: number;
+          committed_cents: number;
+          free_cents: number;
+          spent_pct: number | null;
+          committed_pct: number | null;
+          savings_balance_cents: number;
+          savings_institutions: string[];
+          fixed_total_cents: number;
+          fixed_count: number;
+          fixed_names: string[];
+          settlement_debtor: string | null;
+          settlement_creditor: string | null;
+          settlement_cents: number;
+          done_count: number;
+          reconciled_count: number;
+          bank_checked_at: string | null;
+        }[];
+      };
+      month_entries: {
+        Args: {
+          p_month: string;
+          p_person?: string | null;
+          p_status?: Database['public']['Enums']['transaction_status'] | null;
+        };
+        Returns: {
+          id: string;
+          date: string;
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          status: Database['public']['Enums']['transaction_status'];
+          payment_method: Database['public']['Enums']['payment_method'];
+          category_id: string | null;
+          category_name: string | null;
+          owner_id: string;
+          paid_by: string;
+          scope: Database['public']['Enums']['transaction_scope'];
+          owner_share_pct: number | null;
+          is_refund: boolean;
+          savings_box_id: string | null;
+          amount_cents: number;
+          view_cents: number;
+          signed_view_cents: number;
+          day_total_cents: number;
+        }[];
+      };
+      budget_by_category: {
+        Args: { p_month: string; p_person?: string | null };
+        Returns: {
+          category_id: string | null;
+          name: string;
+          expected_cents: number;
+          spent_cents: number;
+          spent_pct: number | null;
+        }[];
+      };
+      set_budget: {
+        Args: { p_month: string; p_owner: string | null; p_category: string; p_expected_cents: number };
+        Returns: undefined;
+      };
+      copy_budgets_from_previous_month: {
+        Args: { p_month: string; p_owner?: string | null };
+        Returns: number;
+      };
+      description_suggestions: {
+        Args: { p_query: string; p_limit?: number };
+        Returns: {
+          description: string;
+          kind: Database['public']['Enums']['transaction_kind'];
+          category_id: string | null;
+          category_name: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+        }[];
+      };
     };
     Enums: {
       attachment_kind: 'receipt' | 'invoice' | 'payslip' | 'bank_statement' | 'card_bill' | 'other';
