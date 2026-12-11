@@ -2,11 +2,14 @@ import { createContext, useContext, useMemo, useState, type PropsWithChildren } 
 
 import { LaunchForm, type LaunchRequest } from '@/components/launch-form';
 import { Sheet, useToast } from '@/components/ui';
+import type { Attachment } from '@/lib/attachments';
 import type { MonthEntry } from '@/lib/ledger';
 
 type LaunchContextValue = {
   /** Novo lançamento. personId: visão aberta, vira o "de quem" padrão. */
   openLaunch: (personId?: string | null) => void;
+  /** Documento de "A classificar" vira lançamento (fica anexado). */
+  openFromDocument: (attachment: Attachment, personId?: string | null) => void;
   openEdit: (entry: MonthEntry) => void;
   openDuplicate: (entry: MonthEntry) => void;
 };
@@ -35,6 +38,7 @@ export function LaunchProvider({ children }: PropsWithChildren) {
     };
     return {
       openLaunch: (personId = null) => show({ mode: 'new', personId }),
+      openFromDocument: (attachment, personId = null) => show({ mode: 'new', personId, attachment }),
       openEdit: (entry) => show({ mode: 'edit', entry }),
       openDuplicate: (entry) => show({ mode: 'duplicate', entry }),
     };

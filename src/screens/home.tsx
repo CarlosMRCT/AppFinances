@@ -2,6 +2,7 @@ import { SealCheckIcon } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
+import { TransactionAttachments } from '@/components/attachments';
 import { ReconciliationPanel } from '@/components/reconciliation-panel';
 
 import {
@@ -683,6 +684,7 @@ function DoneActions({ entry, onClose }: { entry: MonthEntry; onClose: () => voi
         </Text>
         <Money cents={entry.amount_cents} tone="neutral" />
       </div>
+      <TransactionAttachments transactionId={entry.id} date={entry.date} />
       <Button
         variant="secondary"
         block

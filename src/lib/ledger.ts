@@ -227,11 +227,16 @@ export function useInvalidateLedger() {
 export function useSaveTransaction() {
   const invalidate = useInvalidateLedger();
   return useMutation({
-    mutationFn: async ({ id, values }: { id?: string; values: TransactionInsert }) => {
-      const { error } = id
-        ? await supabase.from('transactions').update(values).eq('id', id)
-        : await supabase.from('transactions').insert(values);
+    /** Devolve o id do lançamento (novo ou editado), para ligar anexos. */
+    mutationFn: async ({ id, values }: { id?: string; values: TransactionInsert }): Promise<string> => {
+      if (id) {
+        const { error } = await supabase.from('transactions').update(values).eq('id', id);
+        if (error) throw error;
+        return id;
+      }
+      const { data, error } = await supabase.from('transactions').insert(values).select('id').single();
       if (error) throw error;
+      return data.id;
     },
     onSuccess: invalidate,
   });

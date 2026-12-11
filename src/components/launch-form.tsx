@@ -1,10 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { PaperclipIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-import { Button, EmptyState, Field, MoneyField, Segmented, SelectField, Text } from '@/components/ui';
+import { AttachmentIcon, StagedAttachments, TransactionAttachments } from '@/components/attachments';
+import { Button, EmptyState, Field, MoneyField, Row, RowList, Segmented, SelectField, Text } from '@/components/ui';
+import {
+  attachmentTitle,
+  useUpdateAttachment,
+  useUploadAttachment,
+  type Attachment,
+  type PreparedFile,
+} from '@/lib/attachments';
 import { COUPLE, memberById, useHousehold } from '@/lib/household';
 import {
   PAYMENT_LABEL,
@@ -20,7 +27,13 @@ import { addMonths, formatMonth, todaySaoPaulo } from '@/lib/month';
 import { useAuth } from '@/providers/auth-provider';
 
 export type LaunchRequest =
-  | { mode: 'new'; /** Visão aberta no header: vira o "de quem" padrão. */ personId: string | null }
+  | {
+      mode: 'new';
+      /** Visão aberta no header: vira o "de quem" padrão. */
+      personId: string | null;
+      /** Documento de "A classificar" que vira este lançamento. */
+      attachment?: Attachment;
+    }
   | { mode: 'edit' | 'duplicate'; entry: MonthEntry };
 
 const PAYMENTS = ['debit', 'pix', 'credit', 'savings'] as const;
@@ -130,10 +143,14 @@ export function LaunchForm({ request, onDone }: LaunchFormProps) {
   const categories = useCategories();
   const boxes = useSavingsBoxes();
   const save = useSaveTransaction();
+  const upload = useUploadAttachment();
+  const updateAttachment = useUpdateAttachment();
+  const [staged, setStaged] = useState<PreparedFile[]>([]);
   const [serverError, setServerError] = useState<string | null>(null);
   const [descriptionFocused, setDescriptionFocused] = useState(false);
 
   const editing = request.mode === 'edit' ? request.entry : null;
+  const fromDocument = request.mode === 'new' ? (request.attachment ?? null) : null;
 
   const {
     control,
@@ -240,13 +257,30 @@ export function LaunchForm({ request, onDone }: LaunchFormProps) {
       savings_box_id: savings ? values.savingsBoxId || null : null,
     };
 
+    let transactionId: string;
     try {
-      await save.mutateAsync({ id: editing?.id, values: row });
-      onDone(editing ? 'Alterado' : 'Lançado');
+      transactionId = await save.mutateAsync({ id: editing?.id, values: row });
     } catch (error) {
       console.error(error);
       setServerError('Não deu para salvar. Confira a conexão e tente de novo.');
+      return;
     }
+
+    // O lançamento já está salvo: falha no anexo não desfaz o lançamento.
+    let attachmentFailed = false;
+    try {
+      if (fromDocument) {
+        await updateAttachment.mutateAsync({ id: fromDocument.id, values: { transaction_id: transactionId } });
+      }
+      for (const file of staged) {
+        await upload.mutateAsync({ file, month: values.date.slice(0, 7), transactionId, kind: 'receipt' });
+      }
+    } catch (error) {
+      console.error(error);
+      attachmentFailed = true;
+    }
+    if (attachmentFailed) onDone('Lançado, mas o anexo não foi. Abra o lançamento e anexe de novo.');
+    else onDone(editing ? 'Alterado' : 'Lançado');
   });
 
   return (
@@ -456,12 +490,25 @@ export function LaunchForm({ request, onDone }: LaunchFormProps) {
             </label>
           ) : null}
 
-          <div className="flex flex-col gap-1">
-            <Button variant="secondary" disabled icon={<PaperclipIcon size={18} aria-hidden />} className="self-start">
-              Anexar foto ou arquivo
-            </Button>
-            <Text variant="caption">Anexos ainda não estão disponíveis.</Text>
-          </div>
+          {editing ? (
+            <TransactionAttachments transactionId={editing.id} date={editing.date} />
+          ) : (
+            <>
+              {fromDocument ? (
+                <div className="flex flex-col gap-2">
+                  <span className="text-[14px] leading-5 font-medium text-ink">Documento</span>
+                  <RowList>
+                    <Row
+                      leading={<AttachmentIcon attachment={fromDocument} />}
+                      title={attachmentTitle(fromDocument)}
+                      subtitle="Fica anexado a este lançamento"
+                    />
+                  </RowList>
+                </div>
+              ) : null}
+              <StagedAttachments files={staged} onChange={setStaged} />
+            </>
+          )}
         </>
       ) : null}
 
