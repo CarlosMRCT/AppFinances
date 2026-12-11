@@ -64,11 +64,11 @@ npx expo lint
 O build roda na nuvem da Expo (EAS Build, com cota gratuita mensal; confira em expo.dev/pricing). O `eas.json` já tem o perfil `preview`, que gera um APK para instalar direto, sem Play Store.
 
 1. Crie uma conta em expo.dev e faça login: `npx eas-cli login`.
-2. Na primeira vez, vincule o projeto: `npx eas-cli init`.
-3. Cadastre as variáveis do Supabase no ambiente `preview` do EAS (o `.env` não sobe para o build, porque está no `.gitignore`). Use só a anon/publishable key:
+2. Na primeira vez, vincule o projeto: `npx eas-cli init` (grava o `projectId` no `app.json`; faça commit dele).
+3. Cadastre as variáveis do Supabase no ambiente `preview` do EAS (o `.env` não sobe para o build, porque está no `.gitignore`). Use só a anon/publishable key (`sb_publishable_...`); os nomes precisam começar com `EXPO_PUBLIC_`. Confira com `npx eas-cli env:list preview`:
    ```bash
-   npx eas-cli env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value "https://SEU-PROJETO.supabase.co" --visibility plaintext
-   npx eas-cli env:create --environment preview --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "SUA-ANON-KEY" --visibility plaintext
+   npx eas-cli env:set preview --name EXPO_PUBLIC_SUPABASE_URL --value "https://SEU-PROJETO.supabase.co" --visibility plaintext
+   npx eas-cli env:set preview --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "SUA-ANON-KEY" --visibility plaintext
    ```
 4. Gere o APK: `npx eas-cli build -p android --profile preview`.
 5. Abra o link ou o QR code do fim do build no celular, baixe o APK e autorize a instalação.
