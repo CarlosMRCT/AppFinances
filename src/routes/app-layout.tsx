@@ -1,0 +1,66 @@
+import { useEffect } from 'react';
+import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
+
+import { BottomNav } from '@/components/bottom-nav';
+import { Header } from '@/components/ui';
+import { useAccount } from '@/lib/use-account';
+import { formatMonth } from '@/lib/month';
+import { usePeriod } from '@/lib/use-period';
+import { useAuth } from '@/providers/auth-provider';
+import { LaunchProvider, useLaunch } from '@/providers/launch-provider';
+
+/** Exige sessão. Sem sessão, vai para /entrar. */
+export function RequireSession() {
+  const { session, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return null;
+  if (!session) return <Navigate to="/entrar" replace state={{ from: location }} />;
+  return (
+    <LaunchProvider>
+      <Outlet />
+    </LaunchProvider>
+  );
+}
+
+/** Abas: header fixo em cima, conteúdo, barra de abas embaixo. */
+export function TabsLayout() {
+  const period = usePeriod();
+  const account = useAccount();
+  const { openLaunch } = useLaunch();
+  const { search } = useLocation();
+  const [params, setParams] = useSearchParams();
+
+  // Grava mês e visão na URL já na primeira visita, para o link copiado abrir no mesmo lugar.
+  useEffect(() => {
+    if (params.get('mes') !== period.month || params.get('visao') !== period.person.slug) {
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('mes', period.month);
+          next.set('visao', period.person.slug);
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  }, [params, period.month, period.person.slug, setParams]);
+
+  return (
+    <div className="min-h-dvh">
+      <Header
+        monthLabel={formatMonth(period.month)}
+        monthClosed={period.closed}
+        onPreviousMonth={period.previousMonth}
+        onNextMonth={period.nextMonth}
+        onLaunch={openLaunch}
+        account={account}
+        accountHref={`/ajustes${search}`}
+        people={period.people}
+        view={period.person.slug}
+        onViewChange={period.setView}
+      />
+      <Outlet />
+      <BottomNav />
+    </div>
+  );
+}
