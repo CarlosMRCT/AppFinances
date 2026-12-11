@@ -26,6 +26,13 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "O nosso bolso usa suas fotos para anexar notas e comprovantes aos lançamentos.",
+          "cameraPermission": "O nosso bolso usa a câmera para fotografar notas e comprovantes."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F8F7F4",

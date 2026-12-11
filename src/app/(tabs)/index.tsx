@@ -49,6 +49,7 @@ import {
   type MonthKey,
 } from '@/lib/month';
 import { budgetTone, formatPercent, spentTone } from '@/lib/semaphore';
+import { TransactionAttachments } from '@/components/attachments';
 import { ReconciliationSheet } from '@/components/reconciliation-sheet';
 import { SavingsMoveSheet, type MoveRequest } from '@/components/savings-sheets';
 import type { LaunchPayload } from '@/components/transaction-sheet';
@@ -550,6 +551,7 @@ function ActionsSheet({
 }) {
   const remove = useDeleteTransaction();
   const toast = useToast();
+  const { householdId, me } = useHousehold();
   const [loadingAction, setLoadingAction] = useState<'edit' | 'duplicate' | null>(null);
 
   const open = async (mode: 'edit' | 'duplicate') => {
@@ -567,10 +569,13 @@ function ActionsSheet({
   };
 
   return (
-    <BottomSheet open={!!movement} onClose={onClose} title={movement?.description ?? ''}>
+    <BottomSheet open={!!movement} onClose={onClose} title={movement?.description ?? ''} scrollable>
       {movement ? (
         <View style={styles.sheetBody}>
           <Text color="inkSoft">{`${formatDateBR(movement.date)} · ${formatBRL(movement.amount_cents)}`}</Text>
+          {householdId && me.id ? (
+            <TransactionAttachments transactionId={movement.id} householdId={householdId} ownerId={me.id} />
+          ) : null}
           <Button
             variant="secondary"
             title="Editar"

@@ -48,7 +48,8 @@ export default function SettingsScreen() {
           <Row title="Categorias" trailing={caret} onPress={() => router.push('/settings/categories')} />
           <Row title="Fixos" trailing={caret} onPress={() => router.push('/settings/fixed')} />
           <Row title="Orçamento" trailing={caret} onPress={() => router.push('/settings/budget')} />
-          <Row last title="Caixinha" trailing={caret} onPress={() => router.push('/settings/savings')} />
+          <Row title="Caixinha" trailing={caret} onPress={() => router.push('/settings/savings')} />
+          <Row last title="Documentos" trailing={caret} onPress={() => router.push('/settings/documents')} />
         </Card>
       </Section>
 

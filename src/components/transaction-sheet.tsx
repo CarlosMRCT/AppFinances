@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CaretLeftIcon, CaretRightIcon, PaperclipIcon } from 'phosphor-react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { CaretLeftIcon, CaretRightIcon } from 'phosphor-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
+import { PendingAttachments, TransactionAttachments, attachmentIcon } from '@/components/attachments';
 import {
   Avatar,
   BottomSheet,
@@ -19,6 +21,7 @@ import {
   Text,
   useToast,
 } from '@/components/ui';
+import { attachmentKeys, linkAttachment, uploadAttachment, type Attachment } from '@/hooks/use-attachments';
 import { useHousehold, type Member } from '@/hooks/use-household';
 import {
   fetchSavingsBoxId,
@@ -28,6 +31,7 @@ import {
   type DescriptionSuggestion,
   type Transaction,
 } from '@/hooks/use-month-data';
+import type { LocalFile } from '@/lib/attachments';
 import { hapticConfirm } from '@/lib/haptics';
 import { PAYMENT_LABELS } from '@/lib/labels';
 import {
@@ -43,8 +47,13 @@ import {
 import { colors, space } from '@/theme';
 import type { Enums, TablesInsert } from '@/types/database';
 
-/** new: lançamento em branco. edit: altera o existente. duplicate: novo com os dados de outro, data de hoje. */
-export type LaunchPayload = { mode: 'new' } | { mode: 'edit' | 'duplicate'; transaction: Transaction };
+/**
+ * new: lançamento em branco (attachment: documento de "A classificar" que vira este lançamento).
+ * edit: altera o existente. duplicate: novo com os dados de outro, data de hoje.
+ */
+export type LaunchPayload =
+  | { mode: 'new'; attachment?: Attachment }
+  | { mode: 'edit' | 'duplicate'; transaction: Transaction };
 
 type Direction = 'out' | 'in';
 type Whose = 'me' | 'partner' | 'couple';
@@ -85,7 +94,8 @@ function defaultValues(payload: LaunchPayload, me: Member): FormValues {
   const today = formatDateBR(todaySaoPaulo());
   if (payload.mode === 'new') {
     return {
-      direction: 'out',
+      // Contracheque costuma virar entrada (salário).
+      direction: payload.attachment?.kind === 'payslip' ? 'in' : 'out',
       whose: 'me',
       payer: 'me',
       mySharePct: 50,
@@ -141,8 +151,10 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
   const toast = useToast();
   const categories = useCategories();
   const save = useSaveTransaction();
+  const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
   const [descriptionFocused, setDescriptionFocused] = useState(false);
+  const [pendingFiles, setPendingFiles] = useState<LocalFile[]>([]);
 
   const {
     control,
@@ -210,6 +222,7 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
     const shared = values.whose === 'couple';
     const txKind = kindOf(values.direction, values.method);
     const savings = txKind === 'savings_in' || txKind === 'savings_out';
+    let transactionId: string;
 
     try {
       const row: TablesInsert<'transactions'> = {
@@ -231,14 +244,39 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
         is_refund: txKind === 'income' && values.isRefund,
         savings_box_id: savings ? await fetchSavingsBoxId(ownerId) : null,
       };
-      await save.mutateAsync({ id: payload.mode === 'edit' ? payload.transaction.id : undefined, values: row });
+      transactionId = await save.mutateAsync({
+        id: payload.mode === 'edit' ? payload.transaction.id : undefined,
+        values: row,
+      });
     } catch {
       setServerError('Não foi possível salvar. Confira a conexão e tente de novo.');
       return;
     }
 
+    // Lançamento salvo: agora os anexos. Falha aqui não desfaz o lançamento.
+    let attachmentFailed = false;
+    if (payload.mode === 'new' && payload.attachment) {
+      await linkAttachment(payload.attachment.id, transactionId).catch(() => {
+        attachmentFailed = true;
+      });
+    }
+    for (const file of pendingFiles) {
+      await uploadAttachment({ householdId, ownerId: me.id, file, kind: 'receipt', transactionId }).catch(() => {
+        attachmentFailed = true;
+      });
+    }
+    if ((payload.mode === 'new' && payload.attachment) || pendingFiles.length > 0) {
+      void queryClient.invalidateQueries({ queryKey: attachmentKeys.all });
+    }
+
     hapticConfirm();
-    toast.show(payload.mode === 'edit' ? 'Alterado' : 'Lançado');
+    toast.show(
+      attachmentFailed
+        ? 'Lançado, mas o anexo não subiu. Anexe de novo pelo lançamento.'
+        : payload.mode === 'edit'
+          ? 'Alterado'
+          : 'Lançado',
+    );
     onDone();
   };
 
@@ -567,12 +605,27 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
         />
       ) : null}
 
-      <Button
-        variant="secondary"
-        title="Anexar foto ou arquivo"
-        icon={<PaperclipIcon size={18} color={colors.ink} />}
-        onPress={() => toast.show('Anexos ainda não estão disponíveis')}
-      />
+      {payload.mode === 'edit' && householdId && me.id ? (
+        <TransactionAttachments transactionId={payload.transaction.id} householdId={householdId} ownerId={me.id} />
+      ) : (
+        <>
+          {payload.mode === 'new' && payload.attachment ? (
+            <Card flush>
+              <Row
+                last
+                leading={attachmentIcon(payload.attachment.mime_type)}
+                title={payload.attachment.file_name ?? 'Documento'}
+                subtitle="Fica ligado a este lançamento"
+              />
+            </Card>
+          ) : null}
+          <PendingAttachments
+            files={pendingFiles}
+            onAdd={(file) => setPendingFiles((list) => [...list, file])}
+            onRemove={(index) => setPendingFiles((list) => list.filter((_, i) => i !== index))}
+          />
+        </>
+      )}
 
       {serverError ? <Text color="terracotta">{serverError}</Text> : null}
 

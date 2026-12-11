@@ -159,14 +159,16 @@ function useInvalidateMonthData() {
 export function useSaveTransaction() {
   const invalidate = useInvalidateMonthData();
   return useMutation({
-    mutationFn: async (input: { id?: string; values: TablesInsert<'transactions'> }) => {
+    /** Devolve o id do lançamento (novo ou alterado), para ligar anexos. */
+    mutationFn: async (input: { id?: string; values: TablesInsert<'transactions'> }): Promise<string> => {
       if (input.id) {
         const { error } = await supabase.from('transactions').update(input.values).eq('id', input.id);
         if (error) throw error;
-      } else {
-        const { error } = await supabase.from('transactions').insert(input.values);
-        if (error) throw error;
+        return input.id;
       }
+      const { data, error } = await supabase.from('transactions').insert(input.values).select('id').single();
+      if (error) throw error;
+      return data.id;
     },
     onSuccess: invalidate,
   });
