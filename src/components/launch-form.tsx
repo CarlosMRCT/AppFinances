@@ -16,7 +16,7 @@ import {
   type Suggestion,
   type TransactionInsert,
 } from '@/lib/ledger';
-import { todaySaoPaulo } from '@/lib/month';
+import { addMonths, formatMonth, todaySaoPaulo } from '@/lib/month';
 import { useAuth } from '@/providers/auth-provider';
 
 export type LaunchRequest =
@@ -38,6 +38,8 @@ const schema = z.object({
   payment: z.enum(PAYMENTS),
   status: z.enum(['done', 'planned']),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe a data.'),
+  /** Mês em que o lançamento conta (YYYY-MM). Vazio = mês da data. */
+  competence: z.string(),
   categoryId: z.string(),
   savingsBoxId: z.string(),
   isRefund: z.boolean(),
@@ -62,6 +64,7 @@ function defaultsFor(request: LaunchRequest, me: string): FormValues {
       payment: 'pix',
       status: 'done',
       date: todaySaoPaulo(),
+      competence: '',
       categoryId: '',
       savingsBoxId: '',
       isRefund: false,
@@ -79,6 +82,10 @@ function defaultsFor(request: LaunchRequest, me: string): FormValues {
     payment: paymentFromEntry(entry),
     status: entry.status,
     date: request.mode === 'duplicate' ? todaySaoPaulo() : entry.date,
+    // Na edição, mantém a competência de quem tem data em outro mês (ex.: recebido em
+    // novembro que é de dezembro). Duplicar começa de novo no mês da data.
+    competence:
+      request.mode === 'edit' && entry.competence_month !== entry.date.slice(0, 7) ? entry.competence_month : '',
     categoryId: entry.category_id ?? '',
     savingsBoxId: entry.savings_box_id ?? '',
     isRefund: entry.is_refund,
@@ -92,6 +99,22 @@ function useDebounced<T>(value: T, ms: number): T {
     return () => window.clearTimeout(id);
   }, [value, ms]);
   return debounced;
+}
+
+/**
+ * Opções de competência: o mês da data (valor vazio), o anterior e o seguinte.
+ * Ex.: salário de dezembro que caiu em 28 de novembro conta em dezembro.
+ */
+function competenceOptions(dateMonth: string, current: string): { value: string; label: string }[] {
+  const options = [
+    { value: '', label: `${formatMonth(dateMonth)} (mês da data)` },
+    { value: addMonths(dateMonth, -1), label: formatMonth(addMonths(dateMonth, -1)) },
+    { value: addMonths(dateMonth, 1), label: formatMonth(addMonths(dateMonth, 1)) },
+  ];
+  if (current && current !== dateMonth && !options.some((o) => o.value === current)) {
+    options.push({ value: current, label: formatMonth(current) });
+  }
+  return options;
 }
 
 type LaunchFormProps = {
@@ -124,9 +147,9 @@ export function LaunchForm({ request, onDone }: LaunchFormProps) {
     defaultValues: defaultsFor(request, me),
   });
 
-  const [direction, whose, payment, description, shareOwnerId, ownerSharePct] = useWatch({
+  const [direction, whose, payment, description, shareOwnerId, ownerSharePct, date, competence] = useWatch({
     control,
-    name: ['direction', 'whose', 'payment', 'description', 'shareOwnerId', 'ownerSharePct'],
+    name: ['direction', 'whose', 'payment', 'description', 'shareOwnerId', 'ownerSharePct', 'date', 'competence'],
   });
 
   const debouncedDescription = useDebounced(description, 200);
@@ -205,7 +228,7 @@ export function LaunchForm({ request, onDone }: LaunchFormProps) {
       description: values.description.trim(),
       amount_cents: values.amountCents,
       date: values.date,
-      competence_month: values.date.slice(0, 7),
+      competence_month: values.competence || values.date.slice(0, 7),
       category_id: savings ? null : values.categoryId || null,
       payment_method: values.payment,
       status: values.status,
@@ -398,6 +421,14 @@ export function LaunchForm({ request, onDone }: LaunchFormProps) {
           />
 
           <Field label="Data" type="date" error={errors.date?.message} {...register('date')} />
+
+          {/^\d{4}-\d{2}/.test(date) ? (
+            <SelectField
+              label="Conta no mês"
+              options={competenceOptions(date.slice(0, 7), competence)}
+              {...register('competence')}
+            />
+          ) : null}
 
           {payment !== 'savings' ? (
             <SelectField
