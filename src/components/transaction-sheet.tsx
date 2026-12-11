@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { PaperclipIcon } from 'phosphor-react-native';
+import { CaretLeftIcon, CaretRightIcon, PaperclipIcon } from 'phosphor-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
 import {
@@ -30,7 +30,16 @@ import {
 } from '@/hooks/use-month-data';
 import { hapticConfirm } from '@/lib/haptics';
 import { PAYMENT_LABELS } from '@/lib/labels';
-import { addDays, formatDateBR, maskDateInput, parseDateBR, todaySaoPaulo } from '@/lib/month';
+import {
+  addDays,
+  addMonths,
+  formatDateBR,
+  formatMonth,
+  maskDateInput,
+  monthNameLower,
+  parseDateBR,
+  todaySaoPaulo,
+} from '@/lib/month';
 import { colors, space } from '@/theme';
 import type { Enums, TablesInsert } from '@/types/database';
 
@@ -56,6 +65,8 @@ const schema = z
     method: z.enum(['debit', 'pix', 'credit', 'savings', 'cash']),
     status: z.enum(['done', 'planned']),
     dateText: z.string().refine((t) => parseDateBR(t) !== null, 'Data inválida. Use DD/MM/AAAA.'),
+    /** Mês de competência quando é diferente do mês da data (YYYY-MM). Nulo = mês da data. */
+    competence: z.string().nullable(),
     categoryId: z.string().nullable(),
     isRefund: z.boolean(),
   })
@@ -83,6 +94,7 @@ function defaultValues(payload: LaunchPayload, me: Member): FormValues {
       method: 'debit',
       status: 'done',
       dateText: today,
+      competence: null,
       categoryId: null,
       isRefund: false,
     };
@@ -101,6 +113,7 @@ function defaultValues(payload: LaunchPayload, me: Member): FormValues {
     method: t.kind === 'savings_in' || t.kind === 'savings_out' ? 'savings' : t.payment_method,
     status: payload.mode === 'duplicate' ? 'done' : t.status,
     dateText: payload.mode === 'duplicate' ? today : formatDateBR(t.date),
+    competence: payload.mode === 'edit' && t.competence_month !== t.date.slice(0, 7) ? t.competence_month : null,
     categoryId: t.category_id,
     isRefund: t.is_refund,
   };
@@ -147,6 +160,8 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
   const method = useWatch({ control, name: 'method' });
   const mySharePct = useWatch({ control, name: 'mySharePct' });
   const description = useWatch({ control, name: 'description' });
+  const dateText = useWatch({ control, name: 'dateText' });
+  const dateMonth = parseDateBR(dateText)?.slice(0, 7) ?? null;
   const kind = kindOf(direction, method);
   const isSavings = method === 'savings';
 
@@ -205,7 +220,8 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
         description: values.description.trim(),
         amount_cents: values.amountCents,
         date,
-        competence_month: date.slice(0, 7),
+        // Competência pode ser outro mês (ex.: salário que caiu em novembro e é de dezembro).
+        competence_month: values.competence ?? date.slice(0, 7),
         payment_method: values.method,
         status: values.status,
         scope: shared ? 'shared' : 'personal',
@@ -464,6 +480,52 @@ function TransactionForm({ payload, onDone }: { payload: LaunchPayload; onDone: 
         }}
       />
 
+      {dateMonth ? (
+        <Controller
+          control={control}
+          name="competence"
+          render={({ field }) =>
+            field.value === null ? (
+              <View style={styles.competenceRow}>
+                <Text variant="caption" color="inkSoft" style={styles.flex}>
+                  {`Conta em ${monthNameLower(dateMonth)}.`}
+                </Text>
+                <Button variant="text" title="É de outro mês" onPress={() => field.onChange(addMonths(dateMonth, 1))} />
+              </View>
+            ) : (
+              <View style={styles.group}>
+                <Text variant="label" color="inkSoft">
+                  Conta no mês
+                </Text>
+                <View style={styles.competenceRow}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Mês anterior"
+                    hitSlop={12}
+                    onPress={() => field.onChange(addMonths(field.value!, -1))}>
+                    <CaretLeftIcon size={20} color={colors.ink} />
+                  </Pressable>
+                  <Text style={styles.competenceLabel}>{formatMonth(field.value)}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Próximo mês"
+                    hitSlop={12}
+                    onPress={() => field.onChange(addMonths(field.value!, 1))}>
+                    <CaretRightIcon size={20} color={colors.ink} />
+                  </Pressable>
+                </View>
+                <Text variant="caption" color="ochre">
+                  {field.value === dateMonth
+                    ? 'Mesmo mês da data.'
+                    : `Entra nos totais de ${monthNameLower(field.value)}, não de ${monthNameLower(dateMonth)}.`}
+                </Text>
+                <Button variant="text" title="Usar o mês da data" onPress={() => field.onChange(null)} />
+              </View>
+            )
+          }
+        />
+      ) : null}
+
       {!isSavings ? (
         <View style={styles.group}>
           <Text variant="label" color="inkSoft">
@@ -528,4 +590,7 @@ const styles = StyleSheet.create({
   form: { gap: space[5] },
   group: { gap: space[2] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
+  flex: { flex: 1 },
+  competenceRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  competenceLabel: { flex: 1, textAlign: 'center' },
 });
