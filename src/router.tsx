@@ -10,6 +10,7 @@ import { LivingTogetherScreen } from '@/screens/living-together';
 import { SettingsLayout, SettingsScreen, SettingsSectionScreen } from '@/screens/settings';
 import { BudgetSettingsScreen } from '@/screens/settings-budget';
 import { FixedSettingsScreen } from '@/screens/settings-fixed';
+import { SavingsSettingsScreen } from '@/screens/settings-savings';
 
 const routes: RouteObject[] = [
   {
@@ -39,6 +40,7 @@ const routes: RouteObject[] = [
           { index: true, element: <SettingsScreen /> },
           { path: 'orcamento', element: <BudgetSettingsScreen /> },
           { path: 'fixos', element: <FixedSettingsScreen /> },
+          { path: 'caixinha', element: <SavingsSettingsScreen /> },
           { path: ':secao', element: <SettingsSectionScreen /> },
         ],
       },
