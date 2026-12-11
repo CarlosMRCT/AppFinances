@@ -198,7 +198,9 @@ function HouseholdStep({ onBack, onCreated }: { onBack: () => void; onCreated: (
   const [mode, setMode] = useState<'create' | 'join'>('create');
 
   return (
-    <AuthScreen title="Sua casa" subtitle="A casa reúne os lançamentos de vocês dois. Uma pessoa cria e a outra entra com o código.">
+    <AuthScreen
+      title="Sua casa"
+      subtitle="A casa reúne os lançamentos de vocês dois. Uma pessoa cria e a outra entra com o código.">
       <Segmented
         value={mode}
         onChange={setMode}
