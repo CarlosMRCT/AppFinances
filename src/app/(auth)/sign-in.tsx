@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { AuthScreen } from '@/components/auth-screen';
-import { Button, Field, ThemedText } from '@/components/themed';
+import { Button, ErrorText, Field } from '@/components/themed';
 import { authErrorMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
@@ -66,7 +66,7 @@ export default function SignInScreen() {
           />
         )}
       />
-      {serverError ? <ThemedText color="expense">{serverError}</ThemedText> : null}
+      {serverError ? <ErrorText>{serverError}</ErrorText> : null}
       <Button title="Entrar" loading={isSubmitting} onPress={submit} />
       <Button variant="link" title="Esqueci a senha" onPress={() => router.navigate('/forgot-password')} />
       <Button variant="link" title="Criar conta" onPress={() => router.navigate('/sign-up')} />

@@ -12,7 +12,9 @@ export function AuthScreen({ title, subtitle, children }: PropsWithChildren<{ ti
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
       <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ThemedText variant="title">{title}</ThemedText>
+          <ThemedText variant="title" accessibilityRole="header">
+            {title}
+          </ThemedText>
           {subtitle ? <ThemedText color="textSecondary">{subtitle}</ThemedText> : null}
           {children}
         </ScrollView>

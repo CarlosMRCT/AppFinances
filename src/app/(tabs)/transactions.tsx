@@ -6,7 +6,7 @@ export default function TransactionsScreen() {
   return (
     <ThemedView style={{ flex: 1 }}>
       <PeriodHeader />
-      <PlaceholderScreen title="Lançamentos" description="Lista do mês agrupada por dia." />
+      <PlaceholderScreen description="Lista do mês agrupada por dia." />
     </ThemedView>
   );
 }

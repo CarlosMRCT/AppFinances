@@ -15,9 +15,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<AuthState>({ session: null, loading: true });
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setState({ session: data.session, loading: false });
-    });
+    // Se a leitura da sessão salva falhar, segue sem sessão (cai no login) em vez de travar no splash.
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setState({ session: data.session, loading: false }))
+      .catch(() => setState({ session: null, loading: false }));
 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setState({ session, loading: false });
