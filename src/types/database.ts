@@ -1,0 +1,1108 @@
+// Gerado a partir do banco com `npm run db:types` (supabase gen types typescript).
+// Não edite à mão: depois de cada migration aplicada, gere de novo.
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      attachments: {
+        Row: {
+          created_at: string;
+          household_id: string;
+          id: string;
+          kind: Database['public']['Enums']['attachment_kind'];
+          mime_type: string | null;
+          owner_id: string;
+          size_bytes: number | null;
+          storage_path: string;
+          transaction_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['attachment_kind'];
+          mime_type?: string | null;
+          owner_id?: string;
+          size_bytes?: number | null;
+          storage_path: string;
+          transaction_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['attachment_kind'];
+          mime_type?: string | null;
+          owner_id?: string;
+          size_bytes?: number | null;
+          storage_path?: string;
+          transaction_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'attachments_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'attachments_household_id_owner_id_fkey';
+            columns: ['household_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'attachments_household_id_transaction_id_fkey';
+            columns: ['household_id', 'transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'transactions';
+            referencedColumns: ['household_id', 'id'];
+          },
+        ];
+      };
+      budgets: {
+        Row: {
+          category_id: string;
+          created_at: string;
+          expected_cents: number;
+          household_id: string;
+          id: string;
+          month: string;
+          owner_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id: string;
+          created_at?: string;
+          expected_cents: number;
+          household_id?: string;
+          id?: string;
+          month: string;
+          owner_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          category_id?: string;
+          created_at?: string;
+          expected_cents?: number;
+          household_id?: string;
+          id?: string;
+          month?: string;
+          owner_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'budgets_household_id_category_id_fkey';
+            columns: ['household_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'budgets_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'budgets_household_id_owner_id_fkey';
+            columns: ['household_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+        ];
+      };
+      card_installments: {
+        Row: {
+          amount_cents: number;
+          bill_month: string;
+          created_at: string;
+          household_id: string;
+          id: string;
+          number: number;
+          purchase_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          bill_month: string;
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          number: number;
+          purchase_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          bill_month?: string;
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          number?: number;
+          purchase_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'card_installments_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'card_installments_household_id_purchase_id_fkey';
+            columns: ['household_id', 'purchase_id'];
+            isOneToOne: false;
+            referencedRelation: 'card_purchases';
+            referencedColumns: ['household_id', 'id'];
+          },
+        ];
+      };
+      card_purchases: {
+        Row: {
+          card_id: string;
+          category_id: string | null;
+          created_at: string;
+          description: string;
+          first_bill_month: string;
+          household_id: string;
+          id: string;
+          installment_cents: number;
+          installments: number;
+          purchase_date: string;
+          responsible: Database['public']['Enums']['card_responsible'];
+          third_party_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          card_id: string;
+          category_id?: string | null;
+          created_at?: string;
+          description: string;
+          first_bill_month: string;
+          household_id?: string;
+          id?: string;
+          installment_cents: number;
+          installments?: number;
+          purchase_date?: string;
+          responsible?: Database['public']['Enums']['card_responsible'];
+          third_party_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          card_id?: string;
+          category_id?: string | null;
+          created_at?: string;
+          description?: string;
+          first_bill_month?: string;
+          household_id?: string;
+          id?: string;
+          installment_cents?: number;
+          installments?: number;
+          purchase_date?: string;
+          responsible?: Database['public']['Enums']['card_responsible'];
+          third_party_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'card_purchases_household_id_card_id_fkey';
+            columns: ['household_id', 'card_id'];
+            isOneToOne: false;
+            referencedRelation: 'credit_cards';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'card_purchases_household_id_category_id_fkey';
+            columns: ['household_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'card_purchases_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'card_purchases_household_id_third_party_id_fkey';
+            columns: ['household_id', 'third_party_id'];
+            isOneToOne: false;
+            referencedRelation: 'third_parties';
+            referencedColumns: ['household_id', 'id'];
+          },
+        ];
+      };
+      categories: {
+        Row: {
+          created_at: string;
+          household_id: string;
+          icon: string | null;
+          id: string;
+          is_active: boolean;
+          kind: Database['public']['Enums']['category_kind'];
+          match_keywords: string[];
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          household_id?: string;
+          icon?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind: Database['public']['Enums']['category_kind'];
+          match_keywords?: string[];
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          household_id?: string;
+          icon?: string | null;
+          id?: string;
+          is_active?: boolean;
+          kind?: Database['public']['Enums']['category_kind'];
+          match_keywords?: string[];
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'categories_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      credit_cards: {
+        Row: {
+          closing_day: number;
+          created_at: string;
+          due_day: number;
+          household_id: string;
+          id: string;
+          name: string;
+          owner_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          closing_day: number;
+          created_at?: string;
+          due_day: number;
+          household_id?: string;
+          id?: string;
+          name: string;
+          owner_id?: string;
+          updated_at?: string;
+        };
+        Update: {
+          closing_day?: number;
+          created_at?: string;
+          due_day?: number;
+          household_id?: string;
+          id?: string;
+          name?: string;
+          owner_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'credit_cards_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'credit_cards_household_id_owner_id_fkey';
+            columns: ['household_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+        ];
+      };
+      debts: {
+        Row: {
+          created_at: string;
+          first_month: string;
+          household_id: string;
+          id: string;
+          installment_cents: number;
+          installments: number;
+          name: string;
+          owner_id: string;
+          paid_at: string | null;
+          status: Database['public']['Enums']['debt_status'];
+          total_cents: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          first_month: string;
+          household_id?: string;
+          id?: string;
+          installment_cents: number;
+          installments: number;
+          name: string;
+          owner_id?: string;
+          paid_at?: string | null;
+          status?: Database['public']['Enums']['debt_status'];
+          total_cents: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          first_month?: string;
+          household_id?: string;
+          id?: string;
+          installment_cents?: number;
+          installments?: number;
+          name?: string;
+          owner_id?: string;
+          paid_at?: string | null;
+          status?: Database['public']['Enums']['debt_status'];
+          total_cents?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'debts_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'debts_household_id_owner_id_fkey';
+            columns: ['household_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+        ];
+      };
+      household_members: {
+        Row: {
+          household_id: string;
+          joined_at: string;
+          role: Database['public']['Enums']['household_role'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          household_id: string;
+          joined_at?: string;
+          role?: Database['public']['Enums']['household_role'];
+          user_id: string;
+        };
+        Update: {
+          household_id?: string;
+          joined_at?: string;
+          role?: Database['public']['Enums']['household_role'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'household_members_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'household_members_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      households: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          invite_code: string;
+          name: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invite_code: string;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invite_code?: string;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      monthly_reconciliations: {
+        Row: {
+          bank_balance_at: string | null;
+          bank_balance_cents: number | null;
+          created_at: string;
+          household_id: string;
+          id: string;
+          month: string;
+          opening_balance_cents: number;
+          owner_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bank_balance_at?: string | null;
+          bank_balance_cents?: number | null;
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          month: string;
+          opening_balance_cents?: number;
+          owner_id?: string;
+          updated_at?: string;
+        };
+        Update: {
+          bank_balance_at?: string | null;
+          bank_balance_cents?: number | null;
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          month?: string;
+          opening_balance_cents?: number;
+          owner_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'monthly_reconciliations_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'monthly_reconciliations_household_id_owner_id_fkey';
+            columns: ['household_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          color: Database['public']['Enums']['profile_color'] | null;
+          created_at: string;
+          display_name: string;
+          id: string;
+          nickname: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: Database['public']['Enums']['profile_color'] | null;
+          created_at?: string;
+          display_name: string;
+          id: string;
+          nickname?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          color?: Database['public']['Enums']['profile_color'] | null;
+          created_at?: string;
+          display_name?: string;
+          id?: string;
+          nickname?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      recurring_items: {
+        Row: {
+          amount_cents: number;
+          category_id: string | null;
+          created_at: string;
+          day_of_month: number;
+          description: string;
+          household_id: string;
+          id: string;
+          is_active: boolean;
+          owner_id: string;
+          payment_method: Database['public']['Enums']['payment_method'];
+          scope: Database['public']['Enums']['transaction_scope'];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          category_id?: string | null;
+          created_at?: string;
+          day_of_month: number;
+          description: string;
+          household_id?: string;
+          id?: string;
+          is_active?: boolean;
+          owner_id?: string;
+          payment_method: Database['public']['Enums']['payment_method'];
+          scope?: Database['public']['Enums']['transaction_scope'];
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          category_id?: string | null;
+          created_at?: string;
+          day_of_month?: number;
+          description?: string;
+          household_id?: string;
+          id?: string;
+          is_active?: boolean;
+          owner_id?: string;
+          payment_method?: Database['public']['Enums']['payment_method'];
+          scope?: Database['public']['Enums']['transaction_scope'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'recurring_items_household_id_category_id_fkey';
+            columns: ['household_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'recurring_items_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'recurring_items_household_id_owner_id_fkey';
+            columns: ['household_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+        ];
+      };
+      savings_boxes: {
+        Row: {
+          created_at: string;
+          goal_cents: number | null;
+          household_id: string;
+          id: string;
+          institution: string | null;
+          name: string;
+          owner_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          goal_cents?: number | null;
+          household_id?: string;
+          id?: string;
+          institution?: string | null;
+          name: string;
+          owner_id?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          goal_cents?: number | null;
+          household_id?: string;
+          id?: string;
+          institution?: string | null;
+          name?: string;
+          owner_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'savings_boxes_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'savings_boxes_household_id_owner_id_fkey';
+            columns: ['household_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+        ];
+      };
+      settlements: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          from_user: string;
+          household_id: string;
+          id: string;
+          month: string;
+          settled_at: string;
+          to_user: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          from_user: string;
+          household_id?: string;
+          id?: string;
+          month: string;
+          settled_at?: string;
+          to_user: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          from_user?: string;
+          household_id?: string;
+          id?: string;
+          month?: string;
+          settled_at?: string;
+          to_user?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'settlements_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'settlements_household_id_from_user_fkey';
+            columns: ['household_id', 'from_user'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'settlements_household_id_to_user_fkey';
+            columns: ['household_id', 'to_user'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+        ];
+      };
+      simulations: {
+        Row: {
+          created_at: string;
+          household_id: string;
+          id: string;
+          name: string;
+          params: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          name: string;
+          params?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          name?: string;
+          params?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'simulations_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      third_parties: {
+        Row: {
+          created_at: string;
+          household_id: string;
+          id: string;
+          name: string;
+          pix_key: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          name: string;
+          pix_key?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          name?: string;
+          pix_key?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'third_parties_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      transactions: {
+        Row: {
+          amount_cents: number;
+          card_installment_id: string | null;
+          category_id: string | null;
+          competence_month: string;
+          created_at: string;
+          date: string;
+          description: string;
+          household_id: string;
+          id: string;
+          is_refund: boolean;
+          kind: Database['public']['Enums']['transaction_kind'];
+          notes: string | null;
+          owner_id: string;
+          owner_share_pct: number | null;
+          paid_by: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          reconciled: boolean;
+          recurring_id: string | null;
+          savings_box_id: string | null;
+          scope: Database['public']['Enums']['transaction_scope'];
+          status: Database['public']['Enums']['transaction_status'];
+          third_party_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          card_installment_id?: string | null;
+          category_id?: string | null;
+          competence_month: string;
+          created_at?: string;
+          date?: string;
+          description: string;
+          household_id?: string;
+          id?: string;
+          is_refund?: boolean;
+          kind: Database['public']['Enums']['transaction_kind'];
+          notes?: string | null;
+          owner_id?: string;
+          owner_share_pct?: number | null;
+          paid_by?: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          reconciled?: boolean;
+          recurring_id?: string | null;
+          savings_box_id?: string | null;
+          scope?: Database['public']['Enums']['transaction_scope'];
+          status?: Database['public']['Enums']['transaction_status'];
+          third_party_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          card_installment_id?: string | null;
+          category_id?: string | null;
+          competence_month?: string;
+          created_at?: string;
+          date?: string;
+          description?: string;
+          household_id?: string;
+          id?: string;
+          is_refund?: boolean;
+          kind?: Database['public']['Enums']['transaction_kind'];
+          notes?: string | null;
+          owner_id?: string;
+          owner_share_pct?: number | null;
+          paid_by?: string | null;
+          payment_method?: Database['public']['Enums']['payment_method'];
+          reconciled?: boolean;
+          recurring_id?: string | null;
+          savings_box_id?: string | null;
+          scope?: Database['public']['Enums']['transaction_scope'];
+          status?: Database['public']['Enums']['transaction_status'];
+          third_party_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'transactions_household_id_card_installment_id_fkey';
+            columns: ['household_id', 'card_installment_id'];
+            isOneToOne: false;
+            referencedRelation: 'card_installments';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'transactions_household_id_category_id_fkey';
+            columns: ['household_id', 'category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'transactions_household_id_fkey';
+            columns: ['household_id'];
+            isOneToOne: false;
+            referencedRelation: 'households';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'transactions_household_id_owner_id_fkey';
+            columns: ['household_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'transactions_household_id_paid_by_fkey';
+            columns: ['household_id', 'paid_by'];
+            isOneToOne: false;
+            referencedRelation: 'household_members';
+            referencedColumns: ['household_id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'transactions_household_id_recurring_id_fkey';
+            columns: ['household_id', 'recurring_id'];
+            isOneToOne: false;
+            referencedRelation: 'recurring_items';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'transactions_household_id_savings_box_id_fkey';
+            columns: ['household_id', 'savings_box_id'];
+            isOneToOne: false;
+            referencedRelation: 'savings_boxes';
+            referencedColumns: ['household_id', 'id'];
+          },
+          {
+            foreignKeyName: 'transactions_household_id_third_party_id_fkey';
+            columns: ['household_id', 'third_party_id'];
+            isOneToOne: false;
+            referencedRelation: 'third_parties';
+            referencedColumns: ['household_id', 'id'];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      add_months: { Args: { p_delta: number; p_month: unknown }; Returns: unknown };
+      create_household: {
+        Args: { name: string };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          invite_code: string;
+          name: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'households';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      current_household_id: { Args: Record<PropertyKey, never>; Returns: string };
+      is_household_member: { Args: { p_household_id: string }; Returns: boolean };
+      join_household: {
+        Args: { invite_code: string };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          invite_code: string;
+          name: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'households';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      seed_default_categories: { Args: { p_household_id: string }; Returns: undefined };
+      shares_household_with: { Args: { p_user_id: string }; Returns: boolean };
+      today_sp: { Args: Record<PropertyKey, never>; Returns: string };
+    };
+    Enums: {
+      attachment_kind: 'receipt' | 'invoice' | 'payslip' | 'bank_statement' | 'card_bill' | 'other';
+      card_responsible: 'owner' | 'shared' | 'third_party';
+      category_kind: 'income' | 'expense';
+      debt_status: 'active' | 'paid';
+      household_role: 'owner' | 'member';
+      payment_method: 'debit' | 'credit' | 'pix' | 'cash' | 'savings';
+      profile_color: 'terracotta' | 'forest';
+      transaction_kind: 'income' | 'expense' | 'savings_in' | 'savings_out' | 'settlement';
+      transaction_scope: 'personal' | 'shared';
+      transaction_status: 'done' | 'planned';
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    keyof (DefaultSchema['Tables'] & DefaultSchema['Views']) | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      attachment_kind: ['receipt', 'invoice', 'payslip', 'bank_statement', 'card_bill', 'other'],
+      card_responsible: ['owner', 'shared', 'third_party'],
+      category_kind: ['income', 'expense'],
+      debt_status: ['active', 'paid'],
+      household_role: ['owner', 'member'],
+      payment_method: ['debit', 'credit', 'pix', 'cash', 'savings'],
+      profile_color: ['terracotta', 'forest'],
+      transaction_kind: ['income', 'expense', 'savings_in', 'savings_out', 'settlement'],
+      transaction_scope: ['personal', 'shared'],
+      transaction_status: ['done', 'planned'],
+    },
+  },
+} as const;
