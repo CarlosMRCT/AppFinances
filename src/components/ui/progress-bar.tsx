@@ -1,74 +1,98 @@
+import type { ReactNode } from 'react';
+
 import { cn } from '@/lib/cn';
-import { formatBRL } from '@/lib/money';
+import type { BarTone } from '@/lib/semaphore';
 
 type ProgressBarProps = {
-  /** Já gasto, em centavos. */
-  value: number;
-  /** Gasto + previsto até o fim do mês, em centavos. Desenha o marcador "comprometido". */
-  committed?: number;
-  /** Orçamento, em centavos. 0 = sem orçamento. */
-  max: number;
-  label: string;
+  /** Texto à esquerda, acima da barra. */
+  label?: ReactNode;
+  /** Texto à direita, acima da barra (ex.: "R$ 120,00 de R$ 300,00"). */
+  detail?: ReactNode;
+  /** % já gasto, como veio do banco. null = sem base para dividir. */
+  spentPct: number | null;
+  /** % comprometido (gasto + previsto). Desenha a segunda camada, mais clara. */
+  committedPct?: number | null;
+  /** Cor da parte gasta. A camada de comprometido usa ocre (previsto). */
+  tone: BarTone;
+  /** Mostrado no lugar da barra quando spentPct é null. */
+  emptyText?: string;
+  /** Linha abaixo da barra (legenda). */
+  footer?: ReactNode;
+  /** Nome da barra para leitor de tela. */
+  ariaLabel: string;
   className?: string;
 };
 
-function ratio(part: number, whole: number): number {
-  return Math.min(Math.max(part / whole, 0), 1);
+const FILL: Record<BarTone, string> = {
+  forest: 'bg-forest',
+  ochre: 'bg-ochre',
+  terracotta: 'bg-terracotta',
+};
+
+function width(pct: number): string {
+  return `${Math.min(Math.max(pct, 0), 100)}%`;
 }
 
 /**
- * Semáforo: até 80% verde, até 100% ocre, acima de 100% terracota.
- * Orçamento zero mostra "sem orçamento", nunca divide por zero.
+ * Barra em duas camadas: a parte gasta (cor do semáforo) e, atrás dela, o
+ * comprometido (ocre claro). Sem base (orçamento ou entradas zerados) mostra
+ * emptyText, nunca divide por zero.
  */
-export function ProgressBar({ value, committed, max, label, className }: ProgressBarProps) {
-  if (max <= 0) {
+export function ProgressBar({
+  label,
+  detail,
+  spentPct,
+  committedPct,
+  tone,
+  emptyText = 'sem orçamento',
+  footer,
+  ariaLabel,
+  className,
+}: ProgressBarProps) {
+  const head =
+    label || detail || spentPct === null ? (
+      <div className="flex items-baseline justify-between gap-3">
+        {label ? <span className="min-w-0 truncate text-[15px] leading-6 text-ink">{label}</span> : <span />}
+        <span className="tabular shrink-0 text-[13px] leading-5 text-ink-soft">
+          {spentPct === null ? emptyText : detail}
+        </span>
+      </div>
+    ) : null;
+
+  if (spentPct === null) {
     return (
       <div className={className}>
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[15px] leading-6 text-ink">{label}</span>
-          <span className="text-[13px] leading-5 text-ink-soft">sem orçamento</span>
-        </div>
+        {head}
+        {footer ? <div className="mt-1 text-[13px] leading-5 text-ink-soft">{footer}</div> : null}
       </div>
     );
   }
 
-  const spent = value / max;
-  const fill = spent > 1 ? 'bg-terracotta' : spent > 0.8 ? 'bg-ochre' : 'bg-forest';
-  const percent = Math.round(spent * 100);
-  const marker = committed !== undefined && committed > value ? committed : null;
+  const showCommitted = committedPct !== undefined && committedPct !== null && committedPct > spentPct;
 
   return (
     <div className={className}>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="truncate text-[15px] leading-6 text-ink">{label}</span>
-        <span className="tabular shrink-0 text-[13px] leading-5 text-ink-soft">
-          {formatBRL(value)} de {formatBRL(max)}
-        </span>
-      </div>
+      {head}
       <div
         role="progressbar"
-        aria-label={label}
+        aria-label={ariaLabel}
         aria-valuemin={0}
-        aria-valuemax={max}
-        aria-valuenow={Math.min(value, max)}
-        aria-valuetext={`${percent}% gasto${marker !== null ? `, ${formatBRL(marker)} comprometido` : ''}`}
-        className="relative mt-2 h-2 bg-sand">
-        <div
-          className={cn('h-full transition-[width] duration-200 ease-out', fill)}
-          style={{ width: `${ratio(value, max) * 100}%` }}
-        />
-        {marker !== null ? (
+        aria-valuemax={100}
+        aria-valuenow={Math.min(spentPct, 100)}
+        aria-valuetext={`${spentPct}% gasto${showCommitted ? `, ${committedPct}% comprometido` : ''}`}
+        className={cn('relative h-2 overflow-hidden bg-sand', head && 'mt-2')}>
+        {showCommitted ? (
           <div
-            className="absolute -top-1 h-4 w-0.5 bg-ink transition-[left] duration-200 ease-out"
-            style={{ left: `calc(${ratio(marker, max) * 100}% - 1px)` }}
-            title="Comprometido"
+            className="absolute inset-y-0 left-0 bg-ochre/35 transition-[width] duration-200 ease-out"
+            style={{ width: width(committedPct) }}
           />
         ) : null}
+        <div
+          className={cn('absolute inset-y-0 left-0 transition-[width] duration-200 ease-out', FILL[tone])}
+          style={{ width: width(spentPct) }}
+        />
       </div>
-      <div className="mt-1 flex justify-between text-[13px] leading-5 text-ink-soft">
-        <span className={cn('tabular', spent > 1 && 'text-terracotta')}>{percent}% gasto</span>
-        {marker !== null ? <span className="tabular">comprometido {formatBRL(marker)}</span> : null}
-      </div>
+      {footer ? <div className="mt-1 text-[13px] leading-5 text-ink-soft">{footer}</div> : null}
     </div>
   );
 }

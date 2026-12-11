@@ -10,7 +10,7 @@ import { addMonths, currentMonth, isMonthKey, type MonthKey } from '@/lib/month'
  */
 export function usePeriod() {
   const [params, setParams] = useSearchParams();
-  const { members } = useHousehold();
+  const { members, ready } = useHousehold();
 
   const rawMonth = params.get('mes');
   const month: MonthKey = isMonthKey(rawMonth) ? rawMonth : currentMonth();
@@ -33,10 +33,14 @@ export function usePeriod() {
   );
 
   return {
+    /** false enquanto os membros da casa carregam: a visão da URL ainda não foi resolvida. */
+    ready,
     month,
     // Provisório: até existir o fechamento de mês no banco, mês passado conta como fechado.
     closed: month < currentMonth(),
     person,
+    /** user_id da pessoa da visão; null no Casal. É o p_person das RPCs. */
+    personId: person.id ?? null,
     people,
     setMonth: (m: MonthKey) => update('mes', m),
     previousMonth: () => update('mes', addMonths(month, -1)),

@@ -18,14 +18,15 @@ import {
   Text,
   useToast,
 } from '@/components/ui';
-import { COUPLE, useHousehold } from '@/lib/household';
+import { COUPLE, SAMPLE_MEMBERS } from '@/lib/household';
+import { budgetTone, monthTone } from '@/lib/semaphore';
 
 /**
  * Vitrine dos componentes base. Só existe em desenvolvimento (/componentes).
  * Os valores abaixo são exemplos fixos para conferir o visual, não dados reais.
  */
 export function ComponentsShowcase() {
-  const { members } = useHousehold();
+  const members = SAMPLE_MEMBERS;
   const [cadu, clara] = [members[0] ?? COUPLE, members[1] ?? COUPLE];
   const [view, setView] = useState('casal');
   const [filter, setFilter] = useState('todos');
@@ -107,10 +108,16 @@ export function ComponentsShowcase() {
 
       <Section label="ProgressBar">
         <Card className="flex flex-col gap-5">
-          <ProgressBar label="Alimentação" value={42000} committed={61000} max={100000} />
-          <ProgressBar label="Lazer" value={27000} committed={31000} max={30000} />
-          <ProgressBar label="Transporte" value={35000} max={30000} />
-          <ProgressBar label="Presentes" value={8000} max={0} />
+          <ProgressBar
+            ariaLabel="Livre para gastar"
+            spentPct={42}
+            committedPct={61}
+            tone={monthTone(42)}
+            footer="Base R$ 4.500,00 · 42% gasto · 61% comprometido"
+          />
+          <ProgressBar ariaLabel="Mercado" label="Mercado" detail="R$ 330,00 de R$ 300,00" spentPct={110} tone={budgetTone(110)} />
+          <ProgressBar ariaLabel="Lazer" label="Lazer" detail="R$ 480,00 de R$ 300,00" spentPct={160} tone={budgetTone(160)} />
+          <ProgressBar ariaLabel="Presentes" label="Presentes" spentPct={null} tone="forest" emptyText="sem limite" />
         </Card>
       </Section>
 
