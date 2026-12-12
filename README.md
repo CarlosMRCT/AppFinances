@@ -20,6 +20,34 @@ App web, pensado primeiro para o celular (Vite + React + Supabase), de controle 
 
 A vitrine dos componentes base fica em `http://localhost:5173/componentes` (só em desenvolvimento, funciona sem Supabase).
 
+## Rodar no VS Code
+
+1. Instale o [Node.js LTS](https://nodejs.org) e o [Git](https://git-scm.com).
+2. Clone e abra a pasta:
+   ```bash
+   git clone https://github.com/CarlosMRCT/AppFinances.git
+   cd AppFinances
+   code .
+   ```
+3. Aceite as extensões recomendadas (Tailwind CSS IntelliSense, ESLint).
+4. Crie o `.env` (passo 3 acima) e rode `npm install` e `npm run dev` no terminal do VS Code (Ctrl+`).
+5. Para conferir o build de produção, como o Vercel vai gerar:
+   ```bash
+   npm run build
+   npm run preview
+   ```
+   e abra `http://localhost:4173`.
+
+## Publicar no Vercel (plano Hobby, gratuito)
+
+O `vercel.json` já define o build (`npm run build`), a pasta `dist` e o redirecionamento de todas as rotas para `index.html` (sem isso, recarregar `/cartao` dá 404).
+
+1. Em [vercel.com](https://vercel.com), entre com o GitHub e clique em **Add New > Project**.
+2. Importe o repositório `AppFinances` (autorize o acesso ao repositório se pedir).
+3. Em **Environment Variables**, cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com os mesmos valores do `.env`. Elas entram no código na hora do build: se mudar alguma, faça **Redeploy**.
+4. Clique em **Deploy**. Cada push na branch de produção publica de novo; as outras branches geram links de preview.
+5. No Supabase, em **Authentication > URL Configuration**, coloque a URL do Vercel (ex.: `https://seu-app.vercel.app`) em **Site URL** e em **Redirect URLs**. É para onde aponta o link de confirmação de cadastro.
+
 ## Banco de dados (migrations)
 
 O schema fica versionado em `supabase/migrations`. Não altere tabelas pelo painel: crie uma migration nova.
