@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { AuthScreen } from '@/components/auth-screen';
-import { Button, Field, ThemedText } from '@/components/themed';
+import { Button, ErrorText, Field } from '@/components/themed';
 import { authErrorMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
@@ -115,11 +115,13 @@ export default function SignUpScreen() {
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
+            returnKeyType="done"
+            onSubmitEditing={submit}
             error={errors.confirm?.message}
           />
         )}
       />
-      {serverError ? <ThemedText color="expense">{serverError}</ThemedText> : null}
+      {serverError ? <ErrorText>{serverError}</ErrorText> : null}
       <Button title="Criar conta" loading={isSubmitting} onPress={submit} />
       <Button variant="link" title="Já tenho conta" onPress={() => router.navigate('/sign-in')} />
     </AuthScreen>

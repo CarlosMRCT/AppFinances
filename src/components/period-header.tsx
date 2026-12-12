@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed';
-import { Spacing } from '@/constants/theme';
+import { MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { useFocusRing } from '@/hooks/use-focus-ring';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMonth } from '@/lib/month';
 import { usePeriod, type ViewMode } from '@/providers/period-provider';
@@ -11,6 +12,9 @@ import { usePeriod, type ViewMode } from '@/providers/period-provider';
 export function PeriodHeader({ partnerName = 'Parceiro(a)' }: { partnerName?: string }) {
   const theme = useTheme();
   const { month, previousMonth, nextMonth, view, setView } = usePeriod();
+  const { width, fontScale } = useWindowDimensions();
+  // Tela estreita ou fonte ampliada (zoom 200%): as opções empilham em vez de cortar palavras.
+  const stacked = width / fontScale < 320;
 
   const options: { value: ViewMode; label: string }[] = [
     { value: 'me', label: 'Eu' },
@@ -18,52 +22,141 @@ export function PeriodHeader({ partnerName = 'Parceiro(a)' }: { partnerName?: st
     { value: 'couple', label: 'Casal' },
   ];
 
-  return (
-    <View style={[styles.container, { borderBottomColor: theme.border }]}>
-      <View style={styles.monthRow}>
-        <Pressable accessibilityLabel="Mês anterior" hitSlop={12} onPress={previousMonth}>
-          <Ionicons name="chevron-back" size={24} color={theme.primary} />
-        </Pressable>
-        <ThemedText variant="subtitle" style={styles.monthLabel}>
-          {formatMonth(month)}
-        </ThemedText>
-        <Pressable accessibilityLabel="Próximo mês" hitSlop={12} onPress={nextMonth}>
-          <Ionicons name="chevron-forward" size={24} color={theme.primary} />
-        </Pressable>
-      </View>
+  const monthLabel = (
+    <ThemedText variant="subtitle" numeric style={styles.monthLabel} accessibilityLiveRegion="polite">
+      {formatMonth(month)}
+    </ThemedText>
+  );
 
-      <View style={[styles.segmented, { backgroundColor: theme.surface }]}>
-        {options.map((option) => {
-          const selected = option.value === view;
-          return (
-            <Pressable
+  return (
+    <View style={[styles.container, { borderBottomColor: theme.border, backgroundColor: theme.background }]}>
+      <View style={styles.inner}>
+        {stacked ? (
+          // Sem espaço para "‹ Dezembro 2026 ›" numa linha: mês em cima, setas embaixo.
+          <>
+            {monthLabel}
+            <View style={styles.monthRow}>
+              <IconButton icon="chevron-back" label="Mês anterior" onPress={previousMonth} />
+              <IconButton icon="chevron-forward" label="Próximo mês" onPress={nextMonth} />
+            </View>
+          </>
+        ) : (
+          <View style={styles.monthRow}>
+            <IconButton icon="chevron-back" label="Mês anterior" onPress={previousMonth} />
+            {monthLabel}
+            <IconButton icon="chevron-forward" label="Próximo mês" onPress={nextMonth} />
+          </View>
+        )}
+
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Visão"
+          style={[styles.segmented, stacked && styles.segmentedStacked, { borderColor: theme.inputBorder }]}>
+          {options.map((option, index) => (
+            <Segment
               key={option.value}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
+              label={option.label}
+              selected={option.value === view}
+              first={index === 0}
+              stacked={stacked}
               onPress={() => setView(option.value)}
-              style={[styles.segment, selected && { backgroundColor: theme.primary }]}>
-              <ThemedText
-                numberOfLines={1}
-                style={{ color: selected ? theme.onPrimary : theme.text, fontWeight: selected ? '600' : '400' }}>
-                {option.label}
-              </ThemedText>
-            </Pressable>
-          );
-        })}
+            />
+          ))}
+        </View>
       </View>
     </View>
   );
 }
 
+function IconButton({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: 'chevron-back' | 'chevron-forward';
+  label: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const { focusProps, ringStyle } = useFocusRing();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      {...focusProps}
+      style={({ pressed }) => [styles.iconButton, { opacity: pressed ? 0.6 : 1 }, ringStyle]}>
+      <Ionicons name={icon} size={24} color={theme.primary} />
+    </Pressable>
+  );
+}
+
+function Segment({
+  label,
+  selected,
+  first,
+  stacked,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  first: boolean;
+  stacked: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const { focusProps, ringStyle } = useFocusRing();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      {...focusProps}
+      style={[
+        styles.segment,
+        !first &&
+          (stacked
+            ? { borderTopWidth: 1, borderTopColor: theme.inputBorder }
+            : { borderLeftWidth: 1, borderLeftColor: theme.inputBorder }),
+        selected && { backgroundColor: theme.primary },
+        ringStyle,
+      ]}>
+      <ThemedText
+        numberOfLines={2}
+        style={[styles.segmentLabel, { color: selected ? theme.onPrimary : theme.text }, selected && styles.bold]}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
-    gap: Spacing.sm,
     paddingHorizontal: Spacing.md,
     paddingBottom: Spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  inner: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', gap: Spacing.sm },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthLabel: { textAlign: 'center', flex: 1 },
-  segmented: { flexDirection: 'row', borderRadius: 10, padding: 3 },
-  segment: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
+  monthLabel: { textAlign: 'center', flexGrow: 1, flexShrink: 1 },
+  iconButton: {
+    width: MinTouch,
+    height: MinTouch,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius,
+  },
+  segmented: { flexDirection: 'row', borderWidth: 1, borderRadius: Radius, overflow: 'hidden' },
+  segmentedStacked: { flexDirection: 'column' },
+  segment: {
+    flexGrow: 1,
+    flexBasis: 0,
+    minHeight: MinTouch,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: Spacing.xs,
+  },
+  segmentLabel: { textAlign: 'center' },
+  bold: { fontWeight: '600' },
 });

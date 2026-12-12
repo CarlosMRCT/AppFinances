@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { AuthScreen } from '@/components/auth-screen';
-import { Button, Field, ThemedText } from '@/components/themed';
+import { Button, ErrorText, Field, ThemedText } from '@/components/themed';
 import { authErrorMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
@@ -17,6 +17,7 @@ export default function ForgotPasswordScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const sendCode = async () => {
     const trimmed = email.trim();
@@ -28,8 +29,13 @@ export default function ForgotPasswordScreen() {
     setLoading(true);
     const { error: err } = await supabase.auth.resetPasswordForEmail(trimmed);
     setLoading(false);
-    if (err) setError(authErrorMessage(err));
-    else setStep('code');
+    if (err) {
+      setError(authErrorMessage(err));
+      return;
+    }
+    // Na etapa do código, o link "Reenviar" precisa de retorno visível.
+    setNotice(step === 'code' ? 'Código reenviado.' : null);
+    setStep('code');
   };
 
   const resetPassword = async () => {
@@ -42,6 +48,7 @@ export default function ForgotPasswordScreen() {
       return;
     }
     setError(null);
+    setNotice(null);
     setLoading(true);
     const { error: otpError } = await supabase.auth.verifyOtp({
       email: email.trim(),
@@ -69,8 +76,10 @@ export default function ForgotPasswordScreen() {
           keyboardType="email-address"
           value={email}
           onChangeText={setEmail}
+          returnKeyType="send"
+          onSubmitEditing={sendCode}
         />
-        {error ? <ThemedText color="expense">{error}</ThemedText> : null}
+        {error ? <ErrorText>{error}</ErrorText> : null}
         <Button title="Enviar código" loading={loading} onPress={sendCode} />
         <Button variant="link" title="Voltar ao login" onPress={() => router.navigate('/sign-in')} />
       </AuthScreen>
@@ -79,9 +88,29 @@ export default function ForgotPasswordScreen() {
 
   return (
     <AuthScreen title="Nova senha" subtitle={`Digite o código enviado para ${email.trim()}.`}>
-      <Field label="Código" keyboardType="number-pad" autoComplete="one-time-code" value={code} onChangeText={setCode} />
-      <Field label="Nova senha" secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} />
-      {error ? <ThemedText color="expense">{error}</ThemedText> : null}
+      <Field
+        label="Código"
+        numeric
+        keyboardType="number-pad"
+        autoComplete="one-time-code"
+        value={code}
+        onChangeText={setCode}
+      />
+      <Field
+        label="Nova senha"
+        secureTextEntry
+        autoComplete="new-password"
+        value={password}
+        onChangeText={setPassword}
+        returnKeyType="done"
+        onSubmitEditing={resetPassword}
+      />
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      {notice ? (
+        <ThemedText color="textSecondary" accessibilityLiveRegion="polite">
+          {notice}
+        </ThemedText>
+      ) : null}
       <Button title="Salvar nova senha" loading={loading} onPress={resetPassword} />
       <Button variant="link" title="Reenviar código" onPress={sendCode} />
     </AuthScreen>

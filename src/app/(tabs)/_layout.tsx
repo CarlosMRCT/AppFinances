@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
-import type { ColorValue } from 'react-native';
+import { useWindowDimensions, type ColorValue } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
 
@@ -16,11 +16,20 @@ function tabIcon(name: IconName) {
 
 export default function TabsLayout() {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  // Tablet deitado e desktop: abas viram barra lateral, em vez de uma barra de 1280 px no rodapé.
+  const wide = width >= 1024;
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textSecondary,
+        tabBarPosition: wide ? 'left' : 'bottom',
+        tabBarStyle: { borderColor: theme.border },
+        // Na lateral, item ativo com fundo neutro: a cor de destaque fica no texto e no ícone.
+        tabBarActiveBackgroundColor: wide ? theme.surface : undefined,
+        // O item lateral padrão tem 42 px; a altura de linha leva o alvo a 44 px ou mais.
+        tabBarLabelStyle: wide ? { lineHeight: 30 } : undefined,
       }}>
       <Tabs.Screen name="index" options={{ title: 'Resumo', tabBarIcon: tabIcon('pie-chart-outline') }} />
       <Tabs.Screen name="transactions" options={{ title: 'Lançamentos', tabBarIcon: tabIcon('list-outline') }} />

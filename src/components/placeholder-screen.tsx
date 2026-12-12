@@ -1,21 +1,9 @@
-import { StyleSheet } from 'react-native';
+import { ScreenState } from '@/components/screen-state';
 
-import { ThemedText, ThemedView } from '@/components/themed';
-import { Spacing } from '@/constants/theme';
-
-/** Tela vazia provisória, até a funcionalidade ser implementada. */
-export function PlaceholderScreen({ title, description }: { title: string; description?: string }) {
-  return (
-    <ThemedView style={styles.container}>
-      <ThemedText variant="subtitle">{title}</ThemedText>
-      <ThemedText color="textSecondary" style={styles.text}>
-        {description ?? 'Em construção.'}
-      </ThemedText>
-    </ThemedView>
-  );
+/**
+ * Estado vazio provisório, até a funcionalidade ser implementada.
+ * O título da tela já está no cabeçalho; aqui não se repete.
+ */
+export function PlaceholderScreen({ description }: { description: string }) {
+  return <ScreenState kind="empty" title="Em construção" message={description} />;
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.lg, gap: Spacing.sm },
-  text: { textAlign: 'center' },
-});
