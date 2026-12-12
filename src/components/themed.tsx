@@ -11,11 +11,11 @@ import {
   type ViewProps,
 } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ThemedTextProps = TextProps & {
-  variant?: 'body' | 'title' | 'subtitle' | 'caption';
+  variant?: 'body' | 'title' | 'subtitle' | 'caption' | 'display';
   color?: 'text' | 'textSecondary' | 'primary' | 'income' | 'expense';
 };
 
@@ -93,8 +93,9 @@ export function Button({ title, loading, variant = 'primary', disabled, style, .
 
 const textStyles = StyleSheet.create({
   body: { fontSize: 16, lineHeight: 22 },
-  title: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
-  subtitle: { fontSize: 20, lineHeight: 26, fontWeight: '600' },
+  title: { fontSize: 28, lineHeight: 34, fontFamily: Fonts.display },
+  subtitle: { fontSize: 20, lineHeight: 26, fontFamily: Fonts.display },
+  display: { fontSize: 34, lineHeight: 40, fontFamily: Fonts.display },
   caption: { fontSize: 13, lineHeight: 18 },
 });
 

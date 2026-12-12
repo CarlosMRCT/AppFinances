@@ -18,6 +18,15 @@ App mobile (Expo + Supabase) de controle financeiro pessoal e do casal. Contexto
    ```
 5. Abra no celular com o app **Expo Go** (leia o QR code).
 
+## Banco de dados
+
+O schema fica versionado em `supabase/migrations`. Para aplicar no projeto do Supabase:
+
+- **Pelo painel**: abra **SQL Editor**, cole o conteúdo de cada arquivo de `supabase/migrations` em ordem e rode.
+- **Pela CLI**: `npx supabase link --project-ref <ref-do-projeto>` e depois `npx supabase db push`.
+
+No primeiro acesso, o app chama `ensure_household()`, que cria a casa do usuário com as categorias padrão (Mercado, Comida fora, Casa etc.).
+
 ## Configuração do Supabase Auth
 
 - **Authentication > Sign In / Providers > Email**: habilitado.

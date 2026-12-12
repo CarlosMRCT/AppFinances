@@ -13,7 +13,7 @@ const ITEMS: Item[] = [
   { href: '/more/budget', label: 'Orçamento', icon: 'wallet-outline' },
   { href: '/more/savings', label: 'Caixinha', icon: 'cash-outline' },
   { href: '/more/reconciliation', label: 'Conferência', icon: 'checkmark-done-outline' },
-  { href: '/more/simulation', label: 'Simulação', icon: 'home-outline' },
+  { href: '/more/simulation', label: 'Morar juntos', icon: 'home-outline' },
   { href: '/more/settings', label: 'Configurações', icon: 'settings-outline' },
 ];
 
