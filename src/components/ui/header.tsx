@@ -5,6 +5,7 @@ import type { Person } from '@/lib/household';
 import { Avatar } from './avatar';
 import { Button } from './button';
 import { Segmented } from './segmented';
+import { Wordmark } from './wordmark';
 
 type HeaderProps = {
   monthLabel: string;
@@ -35,9 +36,10 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper pt-safe">
-      <div className="mx-auto w-full max-w-[720px] px-4 pt-3 pb-3">
-        <div className="flex items-center gap-3">
-          <p className="font-display text-[24px] leading-8 font-[520] tracking-[-0.01em] text-ink">nosso bolso</p>
+      <div className="mx-auto w-full max-w-[720px] px-4 pt-3 pb-3 lg:flex lg:items-center lg:gap-6 lg:py-3">
+        {/* No desktop, nome, Lançar e avatar ficam na barra lateral. */}
+        <div className="flex items-center gap-3 lg:hidden">
+          <Wordmark />
           <div className="ml-auto flex items-center gap-3">
             <Button size="sm" icon={<PlusIcon size={18} aria-hidden />} onClick={onLaunch}>
               Lançar
@@ -51,7 +53,7 @@ export function Header({
           </div>
         </div>
 
-        <div className="mt-1 -ml-2 flex items-center">
+        <div className="mt-1 -ml-2 flex shrink-0 items-center lg:mt-0">
           <button
             type="button"
             onClick={onPreviousMonth}
@@ -73,7 +75,7 @@ export function Header({
         </div>
 
         <Segmented
-          className="mt-3"
+          className="mt-3 lg:mt-0 lg:ml-auto lg:w-[360px]"
           label="Ver as contas de"
           value={view}
           onChange={onViewChange}

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 
 import { BottomNav } from '@/components/bottom-nav';
+import { Sidebar } from '@/components/sidebar';
 import { Header } from '@/components/ui';
 import { useHousehold } from '@/lib/household';
 import { useGenerateRecurring } from '@/lib/ledger';
@@ -19,7 +20,10 @@ export function RequireSession() {
   if (!session) return <Navigate to="/entrar" replace state={{ from: location }} />;
   return (
     <LaunchProvider>
-      <Outlet />
+      <Sidebar />
+      <div className="lg:pl-60">
+        <Outlet />
+      </div>
     </LaunchProvider>
   );
 }
