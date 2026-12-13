@@ -7,6 +7,7 @@ import { ComponentsShowcase } from '@/screens/components-showcase';
 import { HomeScreen } from '@/screens/home';
 import { ImportScreen } from '@/screens/import';
 import { LivingTogetherScreen } from '@/screens/living-together';
+import { RouteError } from '@/screens/route-error';
 import { SettingsLayout, SettingsScreen, SettingsSectionScreen } from '@/screens/settings';
 import { BudgetSettingsScreen } from '@/screens/settings-budget';
 import { DocumentsSettingsScreen } from '@/screens/settings-documents';
@@ -16,6 +17,7 @@ import { SavingsSettingsScreen } from '@/screens/settings-savings';
 const routes: RouteObject[] = [
   {
     element: <AuthLayout />,
+    errorElement: <RouteError />,
     children: [
       { path: '/entrar', element: <SignInScreen /> },
       { path: '/criar-conta', element: <SignUpScreen /> },
@@ -24,6 +26,7 @@ const routes: RouteObject[] = [
   },
   {
     element: <RequireSession />,
+    errorElement: <RouteError />,
     children: [
       {
         element: <TabsLayout />,
