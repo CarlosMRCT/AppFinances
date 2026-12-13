@@ -296,7 +296,7 @@ function DebtForm({
       <Field label="1ª parcela" type="month" placeholder="AAAA-MM" error={errors.firstMonth?.message} {...register('firstMonth')} />
 
       {error ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {error}
         </p>
       ) : null}
@@ -316,7 +316,7 @@ function DebtForm({
               <div className="flex gap-2">
                 <Button
                   variant="secondary"
-                  className="flex-1 border-terracotta text-terracotta"
+                  className="flex-1 border-coral text-coral"
                   loading={remove.isPending}
                   onClick={() => void destroy()}>
                   Excluir
@@ -327,7 +327,7 @@ function DebtForm({
               </div>
             </div>
           ) : (
-            <Button variant="text" className="self-center text-terracotta" onClick={() => setConfirming(true)}>
+            <Button variant="text" className="self-center text-coral" onClick={() => setConfirming(true)}>
               Excluir
             </Button>
           )}
@@ -364,7 +364,7 @@ function ReliefSection({
               <div className="flex items-baseline justify-between gap-3 px-1">
                 <span className="text-[13px] leading-5 font-medium text-ink">{formatMonthShort(m.month)}</span>
                 {m.relief_cents > 0 ? (
-                  <span className="text-[13px] leading-5 text-forest">
+                  <span className="text-[13px] leading-5 text-green">
                     libera <span className="tabular">{formatBRL(m.relief_cents)}</span>/mês
                   </span>
                 ) : null}
@@ -372,7 +372,7 @@ function ReliefSection({
               <RowList>
                 {m.items.map((item) => {
                   const tag = item.third_party_name
-                    ? { name: item.third_party_name, tone: 'ochre' as const }
+                    ? { name: item.third_party_name, tone: 'amber' as const }
                     : showOwner
                       ? (memberById(members, item.owner_id) ?? COUPLE)
                       : null;

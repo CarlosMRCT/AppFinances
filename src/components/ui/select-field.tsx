@@ -30,7 +30,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
           aria-invalid={error ? true : undefined}
           className={cn(
             'h-11 w-full appearance-none rounded-field border bg-surface pr-9 pl-3 text-[16px] text-ink',
-            error ? 'border-terracotta' : 'border-line focus:border-forest',
+            error ? 'border-coral' : 'border-line focus:border-blue',
           )}
           {...rest}>
           {placeholder !== undefined ? <option value="">{placeholder}</option> : null}
@@ -46,7 +46,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
           className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-soft"
         />
       </div>
-      {error ? <p className="text-[13px] leading-5 text-terracotta">{error}</p> : null}
+      {error ? <p className="text-[13px] leading-5 text-coral">{error}</p> : null}
     </div>
   );
 });

@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
+import type { Database } from '@/types/database';
 import { useAuth } from '@/providers/auth-provider';
 
 /**
  * Pessoas da casa. Cada uma tem uma cor fixa, usada em todo o app
- * (avatar, segmented, divisão da fatura). Casal = tinta. Terceiro (Mãe) = ocre,
+ * (avatar, segmented, divisão da fatura). Casal = tinta. Terceiro (Mãe) = âmbar,
  * a cor de "a receber".
  */
-export type PersonTone = 'forest' | 'terracotta' | 'ink' | 'ochre';
+export type PersonTone = 'blue' | 'coral' | 'ink' | 'amber';
 
 export type Person = {
   /** user_id do membro. Ausente no Casal. */
@@ -24,12 +25,21 @@ export type Person = {
   initials?: string;
 };
 
+/**
+ * A cor gravada no perfil (enum profile_color do banco) ainda usa os nomes da
+ * paleta antiga. O valor fica no banco; aqui vira o token atual.
+ */
+const PROFILE_TONE: Record<Database['public']['Enums']['profile_color'], PersonTone> = {
+  forest: 'blue',
+  terracotta: 'coral',
+};
+
 export const COUPLE: Person = { slug: 'casal', name: 'Casal', tone: 'ink' };
 
 /** Só para a vitrine de componentes, que roda sem Supabase. */
 export const SAMPLE_MEMBERS: Person[] = withInitials([
-  { id: 'cadu', slug: 'cadu', name: 'Cadu', tone: 'forest' },
-  { id: 'clara', slug: 'clara', name: 'Clara', tone: 'terracotta' },
+  { id: 'cadu', slug: 'cadu', name: 'Cadu', tone: 'blue' },
+  { id: 'clara', slug: 'clara', name: 'Clara', tone: 'coral' },
 ]);
 
 export function slugify(name: string): string {
@@ -71,8 +81,9 @@ export function useHousehold(): Household {
         let slug = slugify(name);
         if (used.has(slug)) slug = `${slug}-${index + 1}`;
         used.add(slug);
-        const fallback: PersonTone = index === 0 ? 'forest' : 'terracotta';
-        return { id: row.user_id, slug, name, tone: row.profiles?.color ?? fallback };
+        const fallback: PersonTone = index === 0 ? 'blue' : 'coral';
+        const color = row.profiles?.color;
+        return { id: row.user_id, slug, name, tone: color ? PROFILE_TONE[color] : fallback };
       });
       withInitials(members);
       return { householdId: data[0]?.household_id ?? null, members };

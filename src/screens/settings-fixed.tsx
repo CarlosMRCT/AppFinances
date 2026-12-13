@@ -303,7 +303,7 @@ function RecurringForm({ item, onDone }: { item: RecurringItem | null; onDone: (
 
       {item ? (
         <label className="flex items-start gap-3 text-[15px] leading-6 text-ink">
-          <input type="checkbox" className="mt-1 size-4 accent-forest" {...register('isActive')} />
+          <input type="checkbox" className="mt-1 size-4 accent-blue" {...register('isActive')} />
           <span>
             Ativo
             <span className="block text-[13px] leading-5 text-ink-soft">
@@ -314,7 +314,7 @@ function RecurringForm({ item, onDone }: { item: RecurringItem | null; onDone: (
       ) : null}
 
       {serverError ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {serverError}
         </p>
       ) : null}
@@ -338,13 +338,13 @@ function RecurringForm({ item, onDone }: { item: RecurringItem | null; onDone: (
                 size="sm"
                 loading={remove.isPending}
                 onClick={() => void onDelete()}
-                className="bg-terracotta hover:bg-terracotta/90 active:bg-terracotta/80">
+                className="bg-coral hover:bg-coral/90 active:bg-coral/80">
                 Excluir
               </Button>
             </div>
           </div>
         ) : (
-          <Button variant="text" onClick={() => setConfirmDelete(true)} className="self-center text-terracotta">
+          <Button variant="text" onClick={() => setConfirmDelete(true)} className="self-center text-coral">
             Excluir fixo
           </Button>
         )

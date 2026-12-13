@@ -75,9 +75,9 @@ export function ImportReview({
           ? (thirdParties.data ?? []).map((tp) => ({
               value: `tp:${tp.id}`,
               label: tp.name,
-              person: { name: tp.name, tone: 'ochre' as const },
+              person: { name: tp.name, tone: 'amber' as const },
             }))
-          : [{ value: THIRD_PARTY_NEW, label: 'Mãe', person: { name: 'Mãe', tone: 'ochre' as const } }]),
+          : [{ value: THIRD_PARTY_NEW, label: 'Mãe', person: { name: 'Mãe', tone: 'amber' as const } }]),
       ]
     : [
         ...members.map((m) => ({ value: m.id ?? m.slug, label: m.name, person: m })),
@@ -214,7 +214,7 @@ export function ImportReview({
                   checked={item.include}
                   onChange={(e) => update(item.key, { include: e.target.checked })}
                   aria-label={`Lançar ${item.description}`}
-                  className="size-5 shrink-0 accent-forest"
+                  className="size-5 shrink-0 accent-blue"
                 />
                 <button
                   type="button"
@@ -229,7 +229,7 @@ export function ImportReview({
                       </span>
                     </span>
                     {item.flag ? (
-                      <span className="block text-[13px] leading-5 text-ochre">{FLAG_LABELS[item.flag]}</span>
+                      <span className="block text-[13px] leading-5 text-amber">{FLAG_LABELS[item.flag]}</span>
                     ) : null}
                   </span>
                   <span className="flex shrink-0 flex-col items-end">
@@ -248,14 +248,14 @@ export function ImportReview({
       </div>
 
       {error ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {error}
         </p>
       ) : null}
 
       <div
         className="sticky z-20 flex flex-col gap-1 bg-paper pt-2"
-        style={{ bottom: 'calc(64px + env(safe-area-inset-bottom) + 8px)' }}>
+        style={{ bottom: 'calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px)' }}>
         <Button block loading={busy} disabled={selected.length === 0 || blockedCard} onClick={() => void commit()}>
           {selected.length === 1 ? 'Lançar 1 item' : `Lançar ${selected.length} itens`}
         </Button>
@@ -346,7 +346,7 @@ function ItemEditor({
       <label className="flex items-center gap-3 text-[15px] leading-6 text-ink">
         <input
           type="checkbox"
-          className="size-5 accent-forest"
+          className="size-5 accent-blue"
           checked={include}
           onChange={(e) => setInclude(e.target.checked)}
         />

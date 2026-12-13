@@ -126,7 +126,7 @@ function PreviewBody({ attachment, actions }: { attachment: Attachment; actions?
       {url.isPending ? (
         <Text tone="soft">Carregando…</Text>
       ) : url.isError ? (
-        <Text tone="terracotta">Não deu para abrir o arquivo. Tente de novo.</Text>
+        <Text tone="coral">Não deu para abrir o arquivo. Tente de novo.</Text>
       ) : pdf ? (
         <>
           <iframe
@@ -138,7 +138,7 @@ function PreviewBody({ attachment, actions }: { attachment: Attachment; actions?
             href={url.data}
             target="_blank"
             rel="noreferrer"
-            className="text-[15px] text-forest underline underline-offset-4">
+            className="text-[15px] text-blue underline underline-offset-4">
             Abrir PDF
           </a>
         </>
@@ -209,7 +209,7 @@ export function TransactionAttachments({ transactionId, date }: { transactionId:
           selected ? (
             <Button
               variant="text"
-              className="self-center text-terracotta"
+              className="self-center text-coral"
               loading={remove.isPending}
               onClick={() => {
                 remove.mutate(selected, {
@@ -252,7 +252,7 @@ export function StagedAttachments({
               trailing={
                 <button
                   type="button"
-                  className="text-[14px] text-terracotta hover:underline"
+                  className="text-[14px] text-coral hover:underline"
                   onClick={() => onChange(files.filter((_, i) => i !== index))}>
                   Tirar
                 </button>

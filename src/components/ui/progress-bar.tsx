@@ -12,7 +12,7 @@ type ProgressBarProps = {
   spentPct: number | null;
   /** % comprometido (gasto + previsto). Desenha a segunda camada, mais clara. */
   committedPct?: number | null;
-  /** Cor da parte gasta. A camada de comprometido usa ocre (previsto). */
+  /** Cor da parte gasta. A camada de comprometido usa âmbar (previsto). */
   tone: BarTone;
   /** Mostrado no lugar da barra quando spentPct é null. */
   emptyText?: string;
@@ -24,9 +24,9 @@ type ProgressBarProps = {
 };
 
 const FILL: Record<BarTone, string> = {
-  forest: 'bg-forest',
-  ochre: 'bg-ochre',
-  terracotta: 'bg-terracotta',
+  green: 'bg-green',
+  amber: 'bg-amber',
+  coral: 'bg-coral',
 };
 
 function width(pct: number): string {
@@ -35,7 +35,7 @@ function width(pct: number): string {
 
 /**
  * Barra em duas camadas: a parte gasta (cor do semáforo) e, atrás dela, o
- * comprometido (ocre claro). Sem base (orçamento ou entradas zerados) mostra
+ * comprometido (âmbar claro). Sem base (orçamento ou entradas zerados) mostra
  * emptyText, nunca divide por zero.
  */
 export function ProgressBar({
@@ -83,7 +83,7 @@ export function ProgressBar({
         className={cn('relative h-2 overflow-hidden bg-sand', head && 'mt-2')}>
         {showCommitted ? (
           <div
-            className="absolute inset-y-0 left-0 bg-ochre/35 transition-[width] duration-200 ease-out"
+            className="absolute inset-y-0 left-0 bg-amber/35 transition-[width] duration-200 ease-out"
             style={{ width: width(committedPct) }}
           />
         ) : null}

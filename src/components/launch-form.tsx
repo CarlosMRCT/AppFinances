@@ -480,7 +480,7 @@ export function LaunchForm({ request, onDone }: LaunchFormProps) {
 
           {direction === 'income' && payment !== 'savings' ? (
             <label className="flex items-start gap-3 text-[15px] leading-6 text-ink">
-              <input type="checkbox" className="mt-1 size-4 accent-forest" {...register('isRefund')} />
+              <input type="checkbox" className="mt-1 size-4 accent-blue" {...register('isRefund')} />
               <span>
                 Reembolso de alguém
                 <span className="block text-[13px] leading-5 text-ink-soft">
@@ -513,7 +513,7 @@ export function LaunchForm({ request, onDone }: LaunchFormProps) {
       ) : null}
 
       {serverError ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {serverError}
         </p>
       ) : null}

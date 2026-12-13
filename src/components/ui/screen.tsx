@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 import { Text } from './text';
 
 type ScreenProps = {
-  /** Título da tela em Fraunces. */
+  /** Título da tela em Bricolage Grotesque. */
   title?: string;
   children: ReactNode;
   className?: string;
@@ -15,7 +15,7 @@ export function Screen({ title, children, className }: ScreenProps) {
   return (
     <main
       className={cn('mx-auto w-full max-w-[720px] px-4 pt-6', className)}
-      style={{ paddingBottom: 'calc(64px + env(safe-area-inset-bottom) + 32px)' }}>
+      style={{ paddingBottom: 'calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 32px)' }}>
       {title ? <Text variant="title" className="mb-6">{title}</Text> : null}
       <div className="flex flex-col gap-8">{children}</div>
     </main>

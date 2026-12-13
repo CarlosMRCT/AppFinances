@@ -1,8 +1,9 @@
 import { ArrowLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router';
 
-import { Avatar, EmptyState, Row, RowList, Text, useToast } from '@/components/ui';
+import { Avatar, EmptyState, Row, RowList, Section, Segmented, Text, useToast } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
+import { useTheme, type ThemePreference } from '@/lib/theme';
 import { useAccount } from '@/lib/use-account';
 
 const SETTINGS_SECTIONS = [
@@ -44,7 +45,9 @@ export function SettingsLayout() {
   const back = pathname === '/ajustes' ? `/${search}` : `/ajustes${search}`;
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b border-line bg-paper pt-safe">
+      {/* No desktop, a raiz de Ajustes não precisa de voltar: a barra lateral está ali. */}
+      <header
+        className={`sticky top-0 z-30 border-b border-line bg-paper pt-safe ${pathname === '/ajustes' ? 'lg:hidden' : ''}`}>
         <div className="mx-auto flex h-14 w-full max-w-[720px] items-center px-2">
           <Link
             to={back}
@@ -61,8 +64,15 @@ export function SettingsLayout() {
   );
 }
 
+const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
+  { value: 'system', label: 'Do aparelho' },
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Escuro' },
+];
+
 export function SettingsScreen() {
   const account = useAccount();
+  const [theme, setTheme] = useTheme();
   const { search } = useLocation();
   const { toast } = useToast();
 
@@ -90,8 +100,16 @@ export function SettingsScreen() {
           />
         ))}
       </RowList>
+      <Section label="Aparência">
+        <Segmented label="Tema" value={theme} onChange={setTheme} options={THEME_OPTIONS} />
+        <Text variant="caption">
+          {theme === 'system'
+            ? 'Segue o tema do celular ou do computador. Vale só para este aparelho.'
+            : 'Vale só para este aparelho.'}
+        </Text>
+      </Section>
       <RowList>
-        <Row onClick={() => void signOut()} title={<span className="text-terracotta">Sair</span>} />
+        <Row onClick={() => void signOut()} title={<span className="text-coral">Sair</span>} />
       </RowList>
     </div>
   );

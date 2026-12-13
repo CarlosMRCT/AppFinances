@@ -133,7 +133,7 @@ export function DocumentsSettingsScreen() {
                   <div className="flex gap-2">
                     <Button
                       variant="secondary"
-                      className="flex-1 border-terracotta text-terracotta"
+                      className="flex-1 border-coral text-coral"
                       loading={remove.isPending}
                       onClick={() =>
                         remove.mutate(selected, {
@@ -152,7 +152,7 @@ export function DocumentsSettingsScreen() {
                   </div>
                 </div>
               ) : (
-                <Button variant="text" className="self-center text-terracotta" onClick={() => setConfirming(true)}>
+                <Button variant="text" className="self-center text-coral" onClick={() => setConfirming(true)}>
                   Excluir documento
                 </Button>
               )}

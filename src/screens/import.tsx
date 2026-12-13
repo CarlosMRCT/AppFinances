@@ -201,7 +201,7 @@ function PasteForm({ loading, onSubmit }: { loading: boolean; onSubmit: (text: s
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={'05/12 Zaffari -187,45\n06/12 Pix recebido Fulano 50,00'}
-          className="rounded-field border border-line bg-surface px-3 py-2 text-[16px] leading-6 text-ink placeholder:text-ink-soft/70 focus:border-forest"
+          className="rounded-field border border-line bg-surface px-3 py-2 text-[16px] leading-6 text-ink placeholder:text-ink-soft/70 focus:border-blue"
         />
         <p className="text-[13px] leading-5 text-ink-soft">
           No app do banco, selecione as linhas do extrato e copie. Uma por lançamento ou em blocos (data, descrição,
@@ -330,7 +330,7 @@ function Unclassified({ personId }: { personId: string | null }) {
               </Button>
               <Button
                 variant="text"
-                className="self-center text-terracotta"
+                className="self-center text-coral"
                 loading={remove.isPending}
                 onClick={() =>
                   remove.mutate(selected, {

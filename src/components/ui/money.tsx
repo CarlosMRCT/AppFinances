@@ -5,8 +5,8 @@ type MoneyProps = {
   /** Valor em centavos (inteiro). */
   cents: number;
   /**
-   * auto: verde se positivo, terracota se negativo, tinta se zero.
-   * planned: ocre (lançamento previsto). neutral: sempre tinta.
+   * auto: verde se positivo, coral se negativo, tinta se zero.
+   * planned: âmbar (lançamento previsto). neutral: sempre tinta.
    */
   tone?: 'auto' | 'planned' | 'neutral';
   size?: 'display' | 'body' | 'caption';
@@ -16,7 +16,7 @@ type MoneyProps = {
 };
 
 const SIZES = {
-  display: 'font-display text-[40px] leading-[44px] font-[420] tracking-[-0.01em]',
+  display: 'font-display text-[40px] leading-[44px] font-[640] tracking-[-0.03em]',
   body: 'text-[15px] leading-6 font-medium',
   caption: 'text-[13px] leading-5',
 } as const;
@@ -24,12 +24,12 @@ const SIZES = {
 export function Money({ cents, tone = 'auto', size = 'body', signed = false, className }: MoneyProps) {
   const color =
     tone === 'planned'
-      ? 'text-ochre'
+      ? 'text-amber'
       : tone === 'neutral' || cents === 0
         ? 'text-ink'
         : cents > 0
-          ? 'text-forest'
-          : 'text-terracotta';
+          ? 'text-green'
+          : 'text-coral';
   const text = `${signed && cents > 0 ? '+' : ''}${formatBRL(cents)}`;
   return <span className={cn('tabular whitespace-nowrap text-right', SIZES[size], color, className)}>{text}</span>;
 }

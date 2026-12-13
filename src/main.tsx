@@ -7,9 +7,12 @@ import { RouterProvider } from 'react-router/dom';
 
 import { ToastProvider } from '@/components/ui';
 import { supabaseConfigured } from '@/lib/supabase';
+import { startTheme } from '@/lib/theme';
 import { AuthProvider } from '@/providers/auth-provider';
 import { router } from '@/router';
 import { SetupNotice } from '@/screens/setup-notice';
+
+startTheme();
 
 const queryClient = new QueryClient();
 const root = document.getElementById('root');

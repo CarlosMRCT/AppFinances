@@ -60,12 +60,12 @@ export function MoneyField({
         aria-describedby={error || hint ? messageId : undefined}
         className={cn(
           'tabular h-11 rounded-field border bg-surface px-3 text-right text-[16px] text-ink',
-          error ? 'border-terracotta' : 'border-line focus:border-forest',
+          error ? 'border-coral' : 'border-line focus:border-blue',
         )}
         {...rest}
       />
       {error ? (
-        <p id={messageId} className="text-[13px] leading-5 text-terracotta">
+        <p id={messageId} className="text-[13px] leading-5 text-coral">
           {error}
         </p>
       ) : hint ? (

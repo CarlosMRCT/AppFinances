@@ -15,3 +15,4 @@ export { SelectField } from './select-field';
 export { Sheet } from './sheet';
 export { Text } from './text';
 export { ToastProvider, useToast } from './toast';
+export { Wordmark } from './wordmark';

@@ -148,7 +148,7 @@ function CardSections({ card, month, onNewCard }: { card: CreditCard; month: Mon
   const thirdPartyName = bill.data?.third_party_name ?? thirdParties.data?.[0]?.name ?? 'Mãe';
   const thirdPartyId = bill.data?.third_party_id ?? thirdParties.data?.[0]?.id ?? null;
   const people: BillPeople = {
-    third_party: { name: thirdPartyName, tone: 'ochre' },
+    third_party: { name: thirdPartyName, tone: 'amber' },
     owner,
     shared: COUPLE,
   };
@@ -163,7 +163,7 @@ function CardSections({ card, month, onNewCard }: { card: CreditCard; month: Mon
       <Section
         label={`Fatura de ${monthName(month)}`}
         aside={
-          <button type="button" onClick={onNewCard} className="text-[14px] leading-5 text-forest hover:underline">
+          <button type="button" onClick={onNewCard} className="text-[14px] leading-5 text-blue hover:underline">
             Novo cartão
           </button>
         }>
@@ -216,7 +216,7 @@ function CardSections({ card, month, onNewCard }: { card: CreditCard; month: Mon
                     </>
                   }
                   spentPct={p.paid_pct}
-                  tone="forest"
+                  tone="green"
                   ariaLabel={`Parcelas de ${p.description}`}
                   footer={`termina em ${monthNameFrom(p.last_bill_month, month)}`}
                 />
@@ -278,12 +278,12 @@ function BillCard({
   const third = people.third_party.name;
 
   const columns: { key: CardResponsible; cents: number; pct: number | null; fill: string }[] = [
-    { key: 'third_party', cents: bill.third_party_cents, pct: bill.third_party_pct, fill: 'bg-ochre' },
+    { key: 'third_party', cents: bill.third_party_cents, pct: bill.third_party_pct, fill: 'bg-amber' },
     {
       key: 'owner',
       cents: bill.owner_cents,
       pct: bill.owner_pct,
-      fill: people.owner.tone === 'terracotta' ? 'bg-terracotta' : people.owner.tone === 'forest' ? 'bg-forest' : 'bg-ink-soft',
+      fill: people.owner.tone === 'coral' ? 'bg-coral' : people.owner.tone === 'blue' ? 'bg-blue' : 'bg-ink-soft',
     },
     { key: 'shared', cents: bill.shared_cents, pct: bill.shared_pct, fill: 'bg-ink' },
   ];
@@ -747,7 +747,7 @@ function PurchaseForm({
       />
 
       {serverError ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {serverError}
         </p>
       ) : null}
@@ -821,7 +821,7 @@ function NewCardForm({ onDone }: { onDone: (id: string) => void }) {
       </div>
       <Text variant="caption">Compra no dia do fechamento ou depois cai na fatura do mês seguinte. O cartão fica no seu nome.</Text>
       {serverError ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {serverError}
         </p>
       ) : null}

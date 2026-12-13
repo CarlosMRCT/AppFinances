@@ -1,25 +1,31 @@
-@import '@fontsource-variable/fraunces';
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/figtree';
 @import 'tailwindcss';
 
 /*
  * Tokens do "nosso bolso". As escalas padrão do Tailwind de cor, raio, sombra,
  * blur e fonte são apagadas: classes como shadow-xl, rounded-3xl, bg-blue-500
  * ou backdrop-blur-md não existem neste projeto. Regras em CLAUDE.md > Design.
+ *
+ * Cada cor tem um valor no tema claro (aqui) e outro no escuro
+ * ([data-theme='dark'], abaixo). As classes são as mesmas nos dois: bg-paper,
+ * text-coral etc. O tema é escolhido em src/lib/theme.ts.
  */
 @theme {
   --color-*: initial;
-  --color-paper: #f8f7f4;
+  --color-paper: #f3f5f9;
   --color-surface: #ffffff;
-  --color-line: #e5e1d8;
-  --color-sand: #efece6;
-  --color-ink: #1c1917;
-  --color-ink-soft: #57534e;
-  --color-forest: #1b4332;
-  --color-terracotta: #a8482a;
-  --color-ochre: #876412;
+  --color-line: #d5dbe8;
+  --color-sand: #e7ebf3;
+  /* Peça selecionada sobre um trilho areia (Segmented): sempre acima do trilho. */
+  --color-raised: #ffffff;
+  --color-ink: #111a2e;
+  --color-ink-soft: #4b5571;
+  --color-blue: #2346b0;
+  --color-coral: #b23f27;
+  --color-green: #1c7048;
+  --color-amber: #915d00;
+  --color-scrim: rgb(9 14 26 / 0.45);
 
   --radius-*: initial;
   --radius-field: 8px;
@@ -33,8 +39,8 @@
   --blur-*: initial;
 
   --font-*: initial;
-  --font-display: 'Fraunces Variable', Georgia, serif;
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
@@ -43,7 +49,25 @@
 }
 
 @layer base {
+  /* Escuro: marinho de fundo, tinta clara. Contraste de todo texto colorido >= 4,5:1. */
+  :root[data-theme='dark'] {
+    --color-paper: #0d1322;
+    --color-surface: #141c2f;
+    --color-line: #283454;
+    --color-sand: #1b2540;
+    --color-raised: #2c3a60;
+    --color-ink: #e6e9f2;
+    --color-ink-soft: #a1aac1;
+    --color-blue: #86a8f7;
+    --color-coral: #f2907a;
+    --color-green: #63cc9d;
+    --color-amber: #e2b65a;
+    --color-scrim: rgb(3 6 14 / 0.65);
+    color-scheme: dark;
+  }
+
   html {
+    color-scheme: light;
     background: var(--color-paper);
     color: var(--color-ink);
     -webkit-tap-highlight-color: transparent;
@@ -54,7 +78,7 @@
     min-height: 100dvh;
   }
   :focus-visible {
-    outline: 2px solid var(--color-forest);
+    outline: 2px solid var(--color-blue);
     outline-offset: 2px;
   }
 }
@@ -69,6 +93,19 @@
 
 @utility pt-safe {
   padding-top: env(safe-area-inset-top);
+}
+
+/*
+ * Altura da barra de abas de baixo. Some no desktop (barra lateral), e o
+ * espaço reservado embaixo do conteúdo e do toast some junto.
+ */
+:root {
+  --tabbar-h: 64px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --tabbar-h: 0px;
+  }
 }
 
 /* Movimento só onde explica algo; quem pede menos movimento não vê nenhum. */

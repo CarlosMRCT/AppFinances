@@ -38,7 +38,7 @@ export function ComponentsShowcase() {
       <Section label="Texto">
         <Text variant="display">Display</Text>
         <Text variant="title" as="p">Título de tela</Text>
-        <Text>Corpo em IBM Plex Sans, para todo o resto.</Text>
+        <Text>Corpo em Figtree, para todo o resto.</Text>
         <Text variant="caption">Legenda em texto secundário.</Text>
       </Section>
 
@@ -117,7 +117,7 @@ export function ComponentsShowcase() {
           />
           <ProgressBar ariaLabel="Mercado" label="Mercado" detail="R$ 330,00 de R$ 300,00" spentPct={110} tone={budgetTone(110)} />
           <ProgressBar ariaLabel="Lazer" label="Lazer" detail="R$ 480,00 de R$ 300,00" spentPct={160} tone={budgetTone(160)} />
-          <ProgressBar ariaLabel="Presentes" label="Presentes" spentPct={null} tone="forest" emptyText="sem limite" />
+          <ProgressBar ariaLabel="Presentes" label="Presentes" spentPct={null} tone="green" emptyText="sem limite" />
         </Card>
       </Section>
 

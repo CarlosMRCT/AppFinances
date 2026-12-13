@@ -6,10 +6,10 @@ import type { Person, PersonTone } from '@/lib/household';
  * para que a forma, e não só a cor, diga que é dos dois.
  */
 const TONES: Record<PersonTone, string> = {
-  forest: 'bg-forest text-paper',
-  terracotta: 'bg-terracotta text-paper',
+  blue: 'bg-blue text-paper',
+  coral: 'bg-coral text-paper',
   ink: 'border-[1.5px] border-ink bg-surface text-ink',
-  ochre: 'bg-ochre text-paper',
+  amber: 'bg-amber text-paper',
 };
 
 const SIZES = {

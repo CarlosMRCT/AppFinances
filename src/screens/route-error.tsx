@@ -1,6 +1,6 @@
 import { useRouteError } from 'react-router';
 
-import { Button, EmptyState } from '@/components/ui';
+import { Button, EmptyState, Wordmark } from '@/components/ui';
 
 /** Erro inesperado numa tela: frase curta e um jeito de voltar, em vez da tela técnica do React Router. */
 export function RouteError() {
@@ -8,7 +8,7 @@ export function RouteError() {
   console.error(error);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center gap-4 px-4">
-      <p className="font-display text-[28px] leading-8 font-[520] text-ink">nosso bolso</p>
+      <Wordmark size="lg" />
       <EmptyState
         action={
           <div className="flex gap-2">

@@ -122,7 +122,7 @@ function SignToggle({ checked, onChange, label }: { checked: boolean; onChange: 
     <label className="flex items-center gap-2 text-[14px] leading-5 text-ink-soft">
       <input
         type="checkbox"
-        className="size-4 accent-terracotta"
+        className="size-4 accent-coral"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
@@ -234,7 +234,7 @@ function BalanceForm({ month, rec }: { month: MonthKey; rec: Reconciliation }) {
       />
 
       {serverError ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {serverError}
         </p>
       ) : null}
@@ -297,13 +297,13 @@ function Result({ month, rec, lines }: { month: MonthKey; rec: Reconciliation; l
       </RowList>
 
       {diff === null ? null : diff === 0 ? (
-        <p className="text-[15px] leading-6 font-medium text-forest">Tudo certo com o banco</p>
+        <p className="text-[15px] leading-6 font-medium text-green">Tudo certo com o banco</p>
       ) : (
         <>
           <div>
             <p className="text-[15px] leading-6 text-ink">
               Diferença{' '}
-              <span className="tabular font-medium whitespace-nowrap text-terracotta">{formatBRL(Math.abs(diff))}</span>
+              <span className="tabular font-medium whitespace-nowrap text-coral">{formatBRL(Math.abs(diff))}</span>
             </p>
             <Text variant="caption">
               {diff > 0
@@ -363,7 +363,7 @@ function UnreconciledList({ month, lines, rec }: { month: MonthKey; lines: Accou
               className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-sand">
               <input
                 type="checkbox"
-                className="size-5 shrink-0 accent-forest"
+                className="size-5 shrink-0 accent-blue"
                 checked={line.reconciled}
                 onChange={(e) => void toggle(line, e.target.checked)}
               />

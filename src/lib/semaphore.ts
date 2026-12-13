@@ -2,20 +2,20 @@
  * Semáforos das barras. Os percentuais vêm prontos do banco (home_summary,
  * budget_by_category); aqui só se escolhe a cor.
  */
-export type BarTone = 'forest' | 'ochre' | 'terracotta';
+export type BarTone = 'green' | 'amber' | 'coral';
 
-/** Livre para gastar: até 50% verde, de 50% a 70% ocre, acima de 70% terracota. */
+/** Livre para gastar: até 50% verde, de 50% a 70% âmbar, acima de 70% coral. */
 export function monthTone(spentPct: number): BarTone {
-  if (spentPct <= 50) return 'forest';
-  if (spentPct <= 70) return 'ochre';
-  return 'terracotta';
+  if (spentPct <= 50) return 'green';
+  if (spentPct <= 70) return 'amber';
+  return 'coral';
 }
 
-/** Orçamento por categoria: abaixo de 100% verde, de 100% a 149% ocre, 150% ou mais terracota. */
+/** Orçamento por categoria: abaixo de 100% verde, de 100% a 149% âmbar, 150% ou mais coral. */
 export function budgetTone(spentPct: number): BarTone {
-  if (spentPct < 100) return 'forest';
-  if (spentPct < 150) return 'ochre';
-  return 'terracotta';
+  if (spentPct < 100) return 'green';
+  if (spentPct < 150) return 'amber';
+  return 'coral';
 }
 
 /** "4,7%" */

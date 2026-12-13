@@ -5,9 +5,9 @@ import { cn } from '@/lib/cn';
 export type ButtonVariant = 'primary' | 'secondary' | 'text';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-forest text-paper hover:bg-forest/90 active:bg-forest/80 px-4',
+  primary: 'bg-blue text-paper hover:bg-blue/90 active:bg-blue/80 px-4',
   secondary: 'border border-line bg-surface text-ink hover:bg-sand active:bg-line px-4',
-  text: 'text-forest hover:underline underline-offset-4 px-1',
+  text: 'text-blue hover:underline underline-offset-4 px-1',
 };
 
 const SIZES = {

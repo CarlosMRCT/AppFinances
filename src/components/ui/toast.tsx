@@ -8,7 +8,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 const DURATION_MS = 3200;
 
-/** Aviso discreto: fundo tinta, texto papel, some sozinho. Um por vez. */
+/** Aviso discreto: fundo tinta, texto no tom do fundo (inverte no escuro), some sozinho. Um por vez. */
 export function ToastProvider({ children }: PropsWithChildren) {
   const [message, setMessage] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
@@ -30,7 +30,7 @@ export function ToastProvider({ children }: PropsWithChildren) {
         role="status"
         aria-live="polite"
         className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4"
-        style={{ bottom: 'calc(64px + env(safe-area-inset-bottom) + 12px)' }}>
+        style={{ bottom: 'calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px)' }}>
         {message ? (
           <div
             className={cn(

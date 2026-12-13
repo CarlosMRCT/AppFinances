@@ -23,12 +23,12 @@ export function Field({ label, error, hint, className, id, ...rest }: FieldProps
         aria-describedby={error || hint ? messageId : undefined}
         className={cn(
           'h-11 rounded-field border bg-surface px-3 text-[16px] text-ink placeholder:text-ink-soft/70',
-          error ? 'border-terracotta' : 'border-line focus:border-forest',
+          error ? 'border-coral' : 'border-line focus:border-blue',
         )}
         {...rest}
       />
       {error ? (
-        <p id={messageId} className="text-[13px] leading-5 text-terracotta">
+        <p id={messageId} className="text-[13px] leading-5 text-coral">
           {error}
         </p>
       ) : hint ? (

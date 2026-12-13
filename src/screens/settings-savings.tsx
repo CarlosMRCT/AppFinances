@@ -190,7 +190,7 @@ function GoalBar({ box }: { box: SavingsBoxLine }) {
       detail={`${formatBRL(box.balance_cents)} de ${formatBRL(box.goal_cents)}`}
       label={<span className="text-[13px] leading-5 text-ink-soft">Meta</span>}
       spentPct={box.goal_pct}
-      tone="forest"
+      tone="green"
       footer={
         <span className="tabular">
           {box.goal_pct !== null ? `${formatPct(box.goal_pct)} da meta` : ''}
@@ -211,7 +211,7 @@ function BoxDetail({ box, onMode }: { box: SavingsBoxLine; onMode: (mode: Mode) 
 
   let list: ReactNode;
   if (history.isPending) list = <Text tone="soft">Carregando…</Text>;
-  else if (history.isError) list = <Text tone="terracotta">Não deu para carregar o histórico.</Text>;
+  else if (history.isError) list = <Text tone="coral">Não deu para carregar o histórico.</Text>;
   else if (history.data.length === 0) list = <EmptyState>Nada guardado nem resgatado ainda.</EmptyState>;
   else {
     list = (
@@ -361,7 +361,7 @@ function MoveForm({
         {...register('date')}
       />
       {serverError ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {serverError}
         </p>
       ) : null}
@@ -499,7 +499,7 @@ function BoxForm({
       ) : null}
 
       {serverError ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {serverError}
         </p>
       ) : null}
@@ -522,13 +522,13 @@ function BoxForm({
                 size="sm"
                 loading={remove.isPending}
                 onClick={() => void onDelete()}
-                className="bg-terracotta hover:bg-terracotta/90 active:bg-terracotta/80">
+                className="bg-coral hover:bg-coral/90 active:bg-coral/80">
                 Excluir
               </Button>
             </div>
           </div>
         ) : (
-          <Button variant="text" onClick={() => setConfirmDelete(true)} className="self-center text-terracotta">
+          <Button variant="text" onClick={() => setConfirmDelete(true)} className="self-center text-coral">
             Excluir caixinha
           </Button>
         )

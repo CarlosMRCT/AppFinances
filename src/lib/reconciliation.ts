@@ -78,9 +78,9 @@ export function useSetReconciled() {
 }
 
 /** Texto curto do estado da conferência, para a linha do card principal. */
-export function reconciliationStatus(rec: Reconciliation): { text: string; tone: 'forest' | 'terracotta' | 'soft' } {
+export function reconciliationStatus(rec: Reconciliation): { text: string; tone: 'green' | 'coral' | 'soft' } {
   if (!rec.has_record) return { text: 'Informe o saldo inicial', tone: 'soft' };
   if (rec.difference_cents === null) return { text: 'Falta o saldo do banco', tone: 'soft' };
-  if (rec.difference_cents === 0) return { text: 'Tudo certo com o banco', tone: 'forest' };
-  return { text: `Diferença de ${formatBRL(Math.abs(rec.difference_cents))}`, tone: 'terracotta' };
+  if (rec.difference_cents === 0) return { text: 'Tudo certo com o banco', tone: 'green' };
+  return { text: `Diferença de ${formatBRL(Math.abs(rec.difference_cents))}`, tone: 'coral' };
 }

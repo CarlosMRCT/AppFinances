@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Link, Navigate, Outlet } from 'react-router';
 import { z } from 'zod';
 
-import { Button, Field, Text, buttonClasses } from '@/components/ui';
+import { Button, Field, Text, Wordmark, buttonClasses } from '@/components/ui';
 import { authErrorMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
@@ -16,7 +16,7 @@ export function AuthLayout() {
   if (session) return <Navigate to="/" replace />;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[400px] flex-col justify-center px-4 py-10 pt-safe">
-      <p className="mb-10 font-display text-[28px] leading-8 font-[520] tracking-[-0.01em] text-ink">nosso bolso</p>
+      <Wordmark size="lg" className="mb-10" />
       <Outlet />
     </main>
   );
@@ -55,7 +55,7 @@ function AuthForm({
 
 function ServerError({ message }: { message: string | null }) {
   return message ? (
-    <p role="alert" className="text-[14px] leading-5 text-terracotta">
+    <p role="alert" className="text-[14px] leading-5 text-coral">
       {message}
     </p>
   ) : null;
