@@ -19,7 +19,7 @@ export type ReviewState = {
 
 const THIRD_PARTY_NEW = 'tp:new';
 
-type WhoseOption = { value: string; label: string; person: Pick<Person, 'name' | 'tone'> };
+type WhoseOption = { value: string; label: string; person: Pick<Person, 'name' | 'tone' | 'initials'> };
 
 function maxDate(items: ReviewItem[]): string {
   return items.reduce((max, i) => (i.date > max ? i.date : max), items[0]?.date ?? '');

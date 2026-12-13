@@ -17,15 +17,20 @@ export type Person = {
   slug: string;
   name: string;
   tone: PersonTone;
+  /**
+   * O que vai no avatar. Uma letra; duas quando outro membro da casa começa
+   * com a mesma (Cadu e Clara viram "Ca" e "Cl"), para não depender só da cor.
+   */
+  initials?: string;
 };
 
 export const COUPLE: Person = { slug: 'casal', name: 'Casal', tone: 'ink' };
 
 /** Só para a vitrine de componentes, que roda sem Supabase. */
-export const SAMPLE_MEMBERS: Person[] = [
+export const SAMPLE_MEMBERS: Person[] = withInitials([
   { id: 'cadu', slug: 'cadu', name: 'Cadu', tone: 'forest' },
   { id: 'clara', slug: 'clara', name: 'Clara', tone: 'terracotta' },
-];
+]);
 
 export function slugify(name: string): string {
   return (
@@ -69,6 +74,7 @@ export function useHousehold(): Household {
         const fallback: PersonTone = index === 0 ? 'forest' : 'terracotta';
         return { id: row.user_id, slug, name, tone: row.profiles?.color ?? fallback };
       });
+      withInitials(members);
       return { householdId: data[0]?.household_id ?? null, members };
     },
   });
@@ -78,6 +84,21 @@ export function useHousehold(): Household {
     members: query.data?.members ?? [],
     ready: query.isSuccess || query.isError,
   };
+}
+
+function firstLetters(name: string, count: number): string {
+  const letters = Array.from(name.trim().normalize('NFC')).slice(0, count).join('');
+  return letters.charAt(0).toUpperCase() + letters.slice(1).toLowerCase();
+}
+
+/** Preenche initials: duas letras só quando a primeira se repete entre os membros. */
+export function withInitials(members: Person[]): Person[] {
+  for (const member of members) {
+    const first = firstLetters(member.name, 1);
+    const clash = members.some((other) => other !== member && firstLetters(other.name, 1) === first);
+    member.initials = clash ? firstLetters(member.name, 2) : first;
+  }
+  return members;
 }
 
 /** Nome de um membro pelo user_id (para frases como "Cadu deve R$ 10,00 à Clara"). */

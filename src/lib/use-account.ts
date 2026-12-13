@@ -2,7 +2,7 @@ import { memberById, useHousehold, type Person } from '@/lib/household';
 import { useAuth } from '@/providers/auth-provider';
 
 /** A pessoa logada, com a cor dela. Sem casa ainda, usa o nome do cadastro e tinta. */
-export function useAccount(): Pick<Person, 'name' | 'tone'> & { id?: string } {
+export function useAccount(): Pick<Person, 'name' | 'tone' | 'initials'> & { id?: string } {
   const { session } = useAuth();
   const { members } = useHousehold();
   const member = memberById(members, session?.user.id);

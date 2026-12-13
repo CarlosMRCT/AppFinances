@@ -13,7 +13,7 @@ type HeaderProps = {
   onNextMonth: () => void;
   onLaunch: () => void;
   /** Pessoa logada: o avatar leva para Ajustes. */
-  account: Pick<Person, 'name' | 'tone'>;
+  account: Pick<Person, 'name' | 'tone' | 'initials'>;
   accountHref: string;
   people: Person[];
   view: string;
