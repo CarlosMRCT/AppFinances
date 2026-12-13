@@ -57,10 +57,10 @@ O schema fica versionado em `supabase/migrations`. Não altere tabelas pelo pain
    npx supabase login
    npx supabase link --project-ref SEU_PROJECT_REF
    ```
-2. Confira e aplique:
+2. Confira e aplique (o `--remote` manda para o projeto na nuvem; sem ele, versões recentes do CLI tentam o banco local no Docker):
    ```bash
-   npx supabase db push --dry-run
-   npx supabase db push
+   npx supabase db push --remote --dry-run
+   npx supabase db push --remote
    ```
 3. Gere os tipos de novo a partir do banco:
    ```bash
