@@ -22,12 +22,23 @@ export function Screen({ title, children, className }: ScreenProps) {
   );
 }
 
-/** Bloco dentro da tela, com rótulo pequeno. */
-export function Section({ label, children, aside }: { label: string; children: ReactNode; aside?: ReactNode }) {
+/** Bloco dentro da tela. Rótulo em caixa normal, como um título de seção do caderno. */
+export function Section({
+  label,
+  children,
+  aside,
+  id,
+}: {
+  label: string;
+  children: ReactNode;
+  aside?: ReactNode;
+  /** Âncora para links como /cartao#acerto. */
+  id?: string;
+}) {
   return (
-    <section className="flex flex-col gap-3">
+    <section id={id} className="flex scroll-mt-44 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[13px] leading-5 font-semibold tracking-[0.04em] text-ink-soft uppercase">{label}</h2>
+        <h2 className="text-[16px] leading-6 font-semibold text-ink">{label}</h2>
         {aside}
       </div>
       {children}

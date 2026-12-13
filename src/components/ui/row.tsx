@@ -15,13 +15,25 @@ type RowProps = {
   trailingCaption?: ReactNode;
   to?: string;
   onClick?: () => void;
+  /** Deixa a linha de baixo quebrar em até duas linhas (texto de ajuda que não pode sumir). */
+  wrapSubtitle?: boolean;
   className?: string;
 };
 
 /**
  * Linha de extrato. Use dentro de <RowList>, que desenha os divisores.
  */
-export function Row({ title, subtitle, leading, trailing, trailingCaption, to, onClick, className }: RowProps) {
+export function Row({
+  title,
+  subtitle,
+  leading,
+  trailing,
+  trailingCaption,
+  to,
+  onClick,
+  wrapSubtitle = false,
+  className,
+}: RowProps) {
   const interactive = Boolean(to || onClick);
   const classes = cn(
     'flex w-full min-h-14 items-center gap-3 px-4 py-3 text-left',
@@ -33,7 +45,11 @@ export function Row({ title, subtitle, leading, trailing, trailingCaption, to, o
       {leading}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] leading-6 text-ink">{title}</span>
-        {subtitle ? <span className="block truncate text-[13px] leading-5 text-ink-soft">{subtitle}</span> : null}
+        {subtitle ? (
+          <span className={cn('block text-[13px] leading-5 text-ink-soft', wrapSubtitle ? 'line-clamp-2' : 'truncate')}>
+            {subtitle}
+          </span>
+        ) : null}
       </span>
       {trailing || trailingCaption ? (
         <span className="flex shrink-0 flex-col items-end">
@@ -66,6 +82,16 @@ export function RowList({ children, className }: { children: ReactNode; classNam
   return (
     <div className={cn('overflow-hidden rounded-card border border-line bg-surface', className)}>
       <div className="divide-y divide-line">{children}</div>
+    </div>
+  );
+}
+
+/** Faixa areia dentro de uma RowList: separa grupos (dias, meses) sem abrir outro card. */
+export function RowGroupHeader({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 bg-sand px-4 py-1.5">
+      <span className="text-[13px] leading-5 font-medium text-ink-soft first-letter:uppercase">{children}</span>
+      {aside}
     </div>
   );
 }

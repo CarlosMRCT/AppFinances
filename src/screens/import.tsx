@@ -125,6 +125,7 @@ export function ImportScreen() {
             onClick={() => setPasteOpen(true)}
             leading={<ClipboardTextIcon size={22} className="text-ink-soft" aria-hidden />}
             title="Colar texto"
+            wrapSubtitle
             subtitle="Linhas copiadas do app do Nubank ou do Itaú"
             trailing={<CaretRightIcon size={16} className="text-ink-soft" aria-hidden />}
           />
@@ -132,6 +133,7 @@ export function ImportScreen() {
             onClick={() => fileRef.current?.click()}
             leading={<FileArrowUpIcon size={22} className="text-ink-soft" aria-hidden />}
             title="Arquivo CSV ou OFX"
+            wrapSubtitle
             subtitle="Extrato da conta ou fatura exportados pelo Nubank"
             trailing={<CaretRightIcon size={16} className="text-ink-soft" aria-hidden />}
           />
@@ -139,6 +141,7 @@ export function ImportScreen() {
             onClick={() => setDocOpen(true)}
             leading={<FileTextIcon size={22} className="text-ink-soft" aria-hidden />}
             title="Foto ou PDF"
+            wrapSubtitle
             subtitle="Nota, contracheque, comprovante: fica guardado"
             trailing={<CaretRightIcon size={16} className="text-ink-soft" aria-hidden />}
           />
@@ -157,6 +160,7 @@ export function ImportScreen() {
           <Button
             variant="text"
             size="sm"
+            className="shrink-0 whitespace-nowrap"
             disabled={loading}
             onClick={() => void start(sampleStatement(), 'Exemplo com dados fictícios')}>
             Testar com exemplo

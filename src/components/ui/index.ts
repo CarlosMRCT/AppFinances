@@ -8,7 +8,7 @@ export { Header } from './header';
 export { Money } from './money';
 export { MoneyField } from './money-field';
 export { ProgressBar } from './progress-bar';
-export { Row, RowList } from './row';
+export { Row, RowGroupHeader, RowList } from './row';
 export { Screen, Section } from './screen';
 export { Segmented } from './segmented';
 export { SelectField } from './select-field';
