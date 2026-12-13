@@ -1,4 +1,4 @@
-import { SealCheckIcon } from '@phosphor-icons/react';
+import { CaretRightIcon, SealCheckIcon } from '@phosphor-icons/react';
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
@@ -144,7 +144,7 @@ function SummarySection({
             ariaLabel="Quanto do dinheiro do mês já foi"
             spentPct={s.spent_pct}
             committedPct={s.committed_pct}
-            tone={s.spent_pct === null ? 'forest' : monthTone(s.spent_pct)}
+            tone={s.spent_pct === null ? 'green' : monthTone(s.spent_pct)}
             emptyText="sem entradas no mês"
           />
           {s.spent_pct !== null ? (
@@ -160,7 +160,7 @@ function SummarySection({
               </div>
               <div>
                 <dt className="flex items-center gap-1.5 text-ink-soft">
-                  <span aria-hidden className="size-2 bg-ochre/35" />
+                  <span aria-hidden className="size-2 bg-amber/35" />
                   Com os previstos
                 </dt>
                 <dd className="tabular mt-0.5 font-medium text-ink">
@@ -177,20 +177,21 @@ function SummarySection({
           <Row
             onClick={() => setBankOpen(true)}
             title="Conferência com o banco"
-            trailing={
+            subtitle={
               status ? (
                 <span
-                  className={`tabular text-[13px] leading-5 ${
-                    status.tone === 'forest'
-                      ? 'font-medium text-forest'
-                      : status.tone === 'terracotta'
-                        ? 'font-medium text-terracotta'
-                        : 'text-ink-soft'
-                  }`}>
+                  className={
+                    status.tone === 'green'
+                      ? 'font-medium text-green'
+                      : status.tone === 'coral'
+                        ? 'font-medium text-coral'
+                        : undefined
+                  }>
                   {status.text}
                 </span>
               ) : null
             }
+            trailing={<CaretRightIcon size={16} className="text-ink-soft" aria-hidden />}
           />
         </div>
       </Card>
@@ -213,12 +214,12 @@ function SummarySection({
 }
 
 /** Bolinha da legenda: mesma cor da parte gasta da barra. */
-const BAR_DOT = { forest: 'bg-forest', ochre: 'bg-ochre', terracotta: 'bg-terracotta' } as const;
+const BAR_DOT = { green: 'bg-green', amber: 'bg-amber', coral: 'bg-coral' } as const;
 
 /** Carimbo do card principal: saldo calculado igual ao do banco. */
 function CheckedSeal() {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-field border border-forest px-2 py-0.5 text-[12px] leading-5 font-semibold tracking-[0.06em] text-forest uppercase">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-field border border-green px-2 py-0.5 text-[12px] leading-5 font-semibold tracking-[0.06em] text-green uppercase">
       <SealCheckIcon size={14} aria-hidden />
       Conferido
     </span>
@@ -324,7 +325,7 @@ function LeftoverForm({
   const [error, setError] = useState<string | null>(null);
 
   if (boxes.isPending) return <Text tone="soft">Carregando…</Text>;
-  if (boxes.isError) return <Text tone="terracotta">Não deu para carregar as caixinhas.</Text>;
+  if (boxes.isError) return <Text tone="coral">Não deu para carregar as caixinhas.</Text>;
   if (boxes.data.length === 0) {
     return (
       <EmptyState
@@ -695,7 +696,7 @@ function DoneActions({ entry, onClose }: { entry: MonthEntry; onClose: () => voi
           <div className="flex gap-2">
             <Button
               variant="secondary"
-              className="flex-1 border-terracotta text-terracotta"
+              className="flex-1 border-coral text-coral"
               loading={remove.isPending}
               onClick={() => void destroy()}>
               Excluir
@@ -706,12 +707,12 @@ function DoneActions({ entry, onClose }: { entry: MonthEntry; onClose: () => voi
           </div>
         </div>
       ) : (
-        <Button variant="text" className="self-center text-terracotta" onClick={() => setConfirming(true)}>
+        <Button variant="text" className="self-center text-coral" onClick={() => setConfirming(true)}>
           Excluir
         </Button>
       )}
       {error ? (
-        <p role="alert" className="text-[14px] leading-5 text-terracotta">
+        <p role="alert" className="text-[14px] leading-5 text-coral">
           {error}
         </p>
       ) : null}
@@ -762,7 +763,7 @@ function CategorySection({ month, personId }: { month: string; personId: string 
               </>
             }
             spentPct={line.spent_pct}
-            tone={line.spent_pct === null ? 'forest' : budgetTone(line.spent_pct)}
+            tone={line.spent_pct === null ? 'green' : budgetTone(line.spent_pct)}
             emptyText={`${formatBRL(line.spent_cents)} · sem limite`}
           />
         ))}
