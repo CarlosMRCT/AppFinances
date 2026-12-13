@@ -24,7 +24,7 @@ App web (mobile first) de controle financeiro pessoal e do casal, para duas pess
 
 ## Design
 Direção: caderno de contas da casa. Papel, tinta e carimbo. Nada de cara de template de IA.
-- Cores: fundo papel #F8F7F4, superfície #FFFFFF, linha #E5E1D8, areia #EFECE6, tinta #1C1917, texto secundário #57534E. Verde floresta #1B4332 (marca, entrada, ok), terracota #B8522E (saída, alerta), ocre #9A7218 (previsto, atenção). Cor só com significado: nunca decorativa.
+- Cores: fundo papel #F8F7F4, superfície #FFFFFF, linha #E5E1D8, areia #EFECE6, tinta #1C1917, texto secundário #57534E. Verde floresta #1B4332 (marca, entrada, ok), terracota #A8482A (saída, alerta), ocre #876412 (previsto, atenção). Cor só com significado: nunca decorativa. Todo texto colorido passa de 4,5:1 sobre papel, superfície e areia (WCAG AA); ao mudar uma cor, confira o contraste.
 - Pessoas: Clara = terracota, Cadu = verde floresta, Casal = tinta. Sempre a mesma cor, com a inicial num círculo pequeno, nunca emoji.
 - Tipografia: Fraunces (@fontsource-variable/fraunces) só para o nome do app, títulos de tela e o valor principal de cada tela. IBM Plex Sans (@fontsource/ibm-plex-sans) para todo o resto. Valores com font-variant-numeric: tabular-nums, alinhados à direita. Sem Inter, sem fonte do Google via CDN.
 - Forma: raio 10 em cards, 8 em campos e botões. Nada de pílula arredondada em tudo: chip arredondado só em filtros. Sem sombras difusas: separe com borda de 1px ou com fundo areia. Sem gradientes, sem glassmorphism, sem backdrop-blur.
