@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PlusIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useIsFetching } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -63,7 +65,7 @@ import { useAuth } from '@/providers/auth-provider';
 type CreditCard = NonNullable<ReturnType<typeof useCards>['data']>[number];
 
 /** Quem aparece em cada coluna da fatura. */
-type BillPeople = Record<CardResponsible, Pick<Person, 'name' | 'tone'>>;
+type BillPeople = Record<CardResponsible, Pick<Person, 'name' | 'tone' | 'initials'>>;
 
 /** "da Mãe", "de Vera". */
 function ofName(name: string): string {
@@ -862,8 +864,23 @@ function SettlementSection({ month }: { month: MonthKey }) {
   const list = items.data ?? [];
   const visible = showAll ? list : list.slice(0, SHORT_LIST);
 
+  // Vindo do bloco "Acerto do casal" do Início: rola até aqui quando a tela inteira
+  // terminar de carregar (antes disso a fatura ainda empurraria a seção para baixo).
+  const { hash } = useLocation();
+  const settled = useIsFetching() === 0 && result.isSuccess;
+  const scrolled = useRef(false);
+  useEffect(() => {
+    if (hash !== '#acerto' || !settled || scrolled.current) return;
+    // Uma consulta pode começar logo depois de outra terminar: espera a tela parar de mudar.
+    const timer = window.setTimeout(() => {
+      scrolled.current = true;
+      document.getElementById('acerto')?.scrollIntoView();
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [hash, settled]);
+
   return (
-    <Section label={`Acerto de ${mes}`}>
+    <Section id="acerto" label={`Acerto de ${mes}`}>
       {result.isPending ? (
         <Text tone="soft">Carregando…</Text>
       ) : result.isError ? (

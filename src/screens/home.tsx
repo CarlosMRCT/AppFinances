@@ -1,5 +1,5 @@
 import { SealCheckIcon } from '@phosphor-icons/react';
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { TransactionAttachments } from '@/components/attachments';
@@ -15,6 +15,7 @@ import {
   MoneyField,
   ProgressBar,
   Row,
+  RowGroupHeader,
   RowList,
   Screen,
   Section,
@@ -137,6 +138,7 @@ function SummarySection({
           <p>
             <Money cents={s.free_cents} size="display" tone={s.free_cents < 0 ? 'auto' : 'neutral'} />
           </p>
+          <p className="tabular text-[13px] leading-5 text-ink-soft">de uma base de {formatBRL(s.base_cents)} no mês</p>
           <ProgressBar
             className="mt-4"
             ariaLabel="Quanto do dinheiro do mês já foi"
@@ -144,23 +146,32 @@ function SummarySection({
             committedPct={s.committed_pct}
             tone={s.spent_pct === null ? 'forest' : monthTone(s.spent_pct)}
             emptyText="sem entradas no mês"
-            footer={
-              <span className="flex flex-wrap justify-between gap-x-3">
-                <span className="tabular">Base {formatBRL(s.base_cents)}</span>
-                {s.spent_pct !== null ? (
-                  <span className="tabular">
-                    {formatPct(s.spent_pct)} gasto
-                    {s.committed_pct !== null && s.committed_pct > s.spent_pct
-                      ? ` · ${formatPct(s.committed_pct)} comprometido`
-                      : ''}
-                  </span>
-                ) : null}
-              </span>
-            }
           />
-          <p className="tabular mt-2 text-[13px] leading-5 text-ink-soft">
-            Já gasto {formatBRL(s.spent_cents)} · Comprometido {formatBRL(s.committed_cents)}
-          </p>
+          {s.spent_pct !== null ? (
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 text-[13px] leading-5">
+              <div>
+                <dt className="flex items-center gap-1.5 text-ink-soft">
+                  <span aria-hidden className={`size-2 ${BAR_DOT[monthTone(s.spent_pct)]}`} />
+                  Já foi
+                </dt>
+                <dd className="tabular mt-0.5 font-medium text-ink">
+                  {formatBRL(s.spent_cents)} <span className="font-normal text-ink-soft">{formatPct(s.spent_pct)}</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-1.5 text-ink-soft">
+                  <span aria-hidden className="size-2 bg-ochre/35" />
+                  Com os previstos
+                </dt>
+                <dd className="tabular mt-0.5 font-medium text-ink">
+                  {formatBRL(s.committed_cents)}{' '}
+                  {s.committed_pct !== null ? (
+                    <span className="font-normal text-ink-soft">{formatPct(s.committed_pct)}</span>
+                  ) : null}
+                </dd>
+              </div>
+            </dl>
+          ) : null}
         </div>
         <div className="border-t border-line">
           <Row
@@ -200,6 +211,9 @@ function SummarySection({
     </div>
   );
 }
+
+/** Bolinha da legenda: mesma cor da parte gasta da barra. */
+const BAR_DOT = { forest: 'bg-forest', ochre: 'bg-ochre', terracotta: 'bg-terracotta' } as const;
 
 /** Carimbo do card principal: saldo calculado igual ao do banco. */
 function CheckedSeal() {
@@ -372,60 +386,37 @@ function LeftoverForm({
   );
 }
 
-function Block({ label, value, detail, to }: { label: string; value: ReactNode; detail?: ReactNode; to?: string }) {
-  const body = (
-    <>
-      <span className="block text-[13px] leading-5 text-ink-soft">{label}</span>
-      <span className="mt-1 block text-[15px] leading-5 font-medium text-ink">{value}</span>
-      {detail ? <span className="mt-1 line-clamp-2 block text-[13px] leading-5 text-ink-soft">{detail}</span> : null}
-    </>
-  );
-  const classes = 'block min-w-0 rounded-card border border-line bg-surface p-3 text-left';
-  return to ? (
-    <Link to={to} className={`${classes} transition-colors duration-150 hover:bg-sand`}>
-      {body}
-    </Link>
-  ) : (
-    <div className={classes}>{body}</div>
-  );
-}
-
 function QuickBlocks({ summary: s, members }: { summary: HomeSummary; members: Person[] }) {
   const { search } = useLocation();
   const debtor = memberById(members, s.settlement_debtor);
   const creditor = memberById(members, s.settlement_creditor);
+  const owes = s.settlement_cents > 0 && debtor && creditor;
+  const fixedNames =
+    s.fixed_names.length > 0
+      ? `${s.fixed_names.join(', ')}${s.fixed_count > s.fixed_names.length ? '…' : ''}`
+      : 'Nenhum fixo';
 
   return (
-    <div className="grid grid-cols-3 gap-2">
-      <Block
-        label="Caixinha"
+    <RowList>
+      <Row
         to={`/ajustes/caixinha${search}`}
-        value={<span className="tabular">{formatBRL(s.savings_balance_cents)}</span>}
-        detail={s.savings_institutions.length > 0 ? s.savings_institutions.join(', ') : 'Sem instituição'}
+        title="Caixinha"
+        subtitle={s.savings_institutions.length > 0 ? s.savings_institutions.join(', ') : 'Sem instituição'}
+        trailing={<Money cents={s.savings_balance_cents} tone="neutral" />}
       />
-      <Block
-        label="Acerto do casal"
-        value={
-          s.settlement_cents > 0 && debtor && creditor ? (
-            <span className="tabular">
-              {debtor.name} deve {formatBRL(s.settlement_cents)} para {creditor.name}
-            </span>
-          ) : (
-            'Tudo acertado'
-          )
-        }
+      <Row
+        to={`/cartao${search}#acerto`}
+        title="Acerto do casal"
+        subtitle={owes ? `${debtor.name} transfere para ${creditor.name}` : 'Ninguém deve nada este mês'}
+        trailing={owes ? <Money cents={s.settlement_cents} tone="neutral" /> : <Text variant="caption">Tudo acertado</Text>}
       />
-      <Block
-        label="Fixos do mês"
+      <Row
         to={`/ajustes/fixos${search}`}
-        value={<span className="tabular">{formatBRL(s.fixed_total_cents)}</span>}
-        detail={
-          s.fixed_names.length > 0
-            ? `${s.fixed_names.join(', ')}${s.fixed_count > s.fixed_names.length ? '…' : ''}`
-            : 'Nenhum fixo'
-        }
+        title="Fixos do mês"
+        subtitle={fixedNames}
+        trailing={<Money cents={s.fixed_total_cents} tone="neutral" />}
       />
-    </div>
+    </RowList>
   );
 }
 
@@ -503,30 +494,25 @@ function MovementsSection({
       );
   } else {
     content = (
-      <div className="flex flex-col gap-4">
+      <RowList>
         {groupByDay(entries.data).map((group) => (
-          <div key={group.date} className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between gap-3 px-1">
-              <span className="text-[13px] leading-5 font-medium text-ink-soft first-letter:uppercase">
-                {formatDayLong(group.date)}
-              </span>
-              <Money cents={group.total} size="caption" tone="neutral" />
-            </div>
-            <RowList>
-              {group.rows.map((entry) => (
-                <EntryRow
-                  key={entry.id}
-                  entry={entry}
-                  showOwner={personId === null}
-                  owner={entryOwner(entry, members)}
-                  inPersonView={personId !== null}
-                  onSelect={() => setSelected(entry)}
-                />
-              ))}
-            </RowList>
-          </div>
+          <Fragment key={group.date}>
+            <RowGroupHeader aside={<Money cents={group.total} size="caption" tone="neutral" />}>
+              {formatDayLong(group.date)}
+            </RowGroupHeader>
+            {group.rows.map((entry) => (
+              <EntryRow
+                key={entry.id}
+                entry={entry}
+                showOwner={personId === null}
+                owner={entryOwner(entry, members)}
+                inPersonView={personId !== null}
+                onSelect={() => setSelected(entry)}
+              />
+            ))}
+          </Fragment>
         ))}
-      </div>
+      </RowList>
     );
   }
 
@@ -758,17 +744,26 @@ function CategorySection({ month, personId }: { month: string; personId: string 
     );
   } else {
     content = (
-      <Card className="flex flex-col gap-5">
+      <Card className="flex flex-col gap-4">
         {budget.data.map((line) => (
           <ProgressBar
             key={line.category_id ?? 'sem-categoria'}
             ariaLabel={line.name}
             label={line.name}
-            detail={`${formatBRL(line.spent_cents)} de ${formatBRL(line.expected_cents)}`}
+            detail={
+              <>
+                {formatBRL(line.spent_cents)} de {formatBRL(line.expected_cents)}
+                {line.spent_pct !== null ? (
+                  <span className={line.spent_pct >= 100 ? 'font-medium text-ink' : undefined}>
+                    {' '}
+                    · {formatPct(line.spent_pct)}
+                  </span>
+                ) : null}
+              </>
+            }
             spentPct={line.spent_pct}
             tone={line.spent_pct === null ? 'forest' : budgetTone(line.spent_pct)}
             emptyText={`${formatBRL(line.spent_cents)} · sem limite`}
-            footer={line.spent_pct !== null ? <span className="tabular">{formatPct(line.spent_pct)}</span> : undefined}
           />
         ))}
       </Card>
