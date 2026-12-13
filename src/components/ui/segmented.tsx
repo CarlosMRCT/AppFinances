@@ -30,13 +30,14 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              'flex h-9 flex-1 items-center justify-center gap-2 rounded-field border text-[14px] transition-colors duration-150',
+              'flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-field border px-2 text-[14px] transition-colors duration-150',
               selected
                 ? 'border-line bg-raised font-medium text-ink'
                 : 'border-transparent text-ink-soft hover:text-ink',
             )}>
-            {option.leading}
-            {option.label}
+            {option.leading && <span className="shrink-0">{option.leading}</span>}
+            {/* Uma linha só: texto longo vira reticências em vez de esticar a barra. */}
+            <span className="truncate whitespace-nowrap">{option.label}</span>
           </button>
         );
       })}

@@ -77,7 +77,7 @@ export function useHousehold(): Household {
       if (error) throw error;
       const used = new Set<string>();
       const members = data.map((row, index): Person => {
-        const name = row.profiles?.nickname?.trim() || row.profiles?.display_name?.trim() || 'Pessoa';
+        const name = personName(row.profiles?.nickname, row.profiles?.display_name);
         let slug = slugify(name);
         if (used.has(slug)) slug = `${slug}-${index + 1}`;
         used.add(slug);
@@ -95,6 +95,18 @@ export function useHousehold(): Household {
     members: query.data?.members ?? [],
     ready: query.isSuccess || query.isError,
   };
+}
+
+/**
+ * Nome curto para a interface: o apelido, se houver; senão o primeiro nome do
+ * cadastro ("Carlos Eduardo Marchonatto" vira "Carlos"). O nome completo não
+ * cabe no seletor de visão nem nas frases.
+ */
+export function personName(nickname: string | null | undefined, displayName: string | null | undefined): string {
+  const nick = nickname?.trim();
+  if (nick) return nick;
+  const first = displayName?.trim().split(/\s+/)[0];
+  return first || 'Pessoa';
 }
 
 function firstLetters(name: string, count: number): string {
